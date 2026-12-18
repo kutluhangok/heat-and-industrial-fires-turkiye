@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it as below."
+type: software
+title: "Weather and reported industrial fires in Türkiye: study protocol and simulation code"
+version: 0.1.0
+date-released: 2026-12-18
+license: MIT
+authors:
+  - family-names: "Gök"
+    given-names: "Kutluhan"
+    affiliation: "Sabancı University"
+abstract: >-
+  Draft protocol, disclosure log and synthetic-data simulation code for a planned
+  time-stratified case-crossover (conditional Poisson) study of short-term daily maximum
+  temperature anomalies and reported industrial fires in Türkiye, based on the annual KMO
+  industrial fire and explosion reports 2017-2025. No real-data results and no incident-level
+  data are included.
+keywords:
+  - industrial fires
+  - Türkiye
+  - case-crossover
+  - conditional Poisson
+  - ERA5-Land
+  - reported incidents
+  - pre-analysis plan

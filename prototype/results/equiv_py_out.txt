@@ -1,0 +1,6 @@
+events=3399 informative_strata=3272
+pyfixest iid, default ssc                     b=0.169132 se=0.039611
+pyfixest iid, ssc(k_fixef='none')             b=0.169132 se=0.034821
+pyfixest CRV1 year-month, default ssc         b=0.169132 se=0.030091
+pyfixest CRV1 year-month, ssc(k_fixef='none') b=0.169132 se=0.030090
+package-free conditional likelihood           b=0.169132 se=0.034821

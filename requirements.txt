@@ -1,0 +1,4 @@
+# Tested with Python 3.10.14 on macOS (2026-12-18)
+numpy==2.2.6
+pandas==2.3.3
+pyfixest==0.60.0

@@ -1,0 +1,7 @@
+gnm poisson      b=0.169132 se=0.034821
+gnm quasipoisson b=0.169132 se=0.034870 disp=1.003
+clogit exact     b=0.169132 se=0.034821
+clogit breslow   b=0.169132 se=0.034821
+glm+dummies      b=0.218877 se_model=0.070295 se_CL(ym,HC1)=0.054315
+vcovCL on gnm-eliminate object: ERROR: no 'dimnames' attribute for array 
+elapsed 13.3 s
