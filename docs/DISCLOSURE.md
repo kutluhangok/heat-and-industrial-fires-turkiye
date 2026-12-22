@@ -76,3 +76,11 @@ Keep this file dated and append-only. It goes into the OSF registration and the 
   commit and encryption. Tests used synthetic inputs and mocked encryption.
   No exposure data, geocoding, linkage or models were used. The 2025 arm
   remains a locked, exposure-blinded temporal validation.
+
+## 2026-12-22 • Scope of the planned commitment
+
+[R] Treat sealing as a commitment to a reproducible extraction, not a
+guarantee of secrecy. The source PDF remains in `data/raw/`. Removing
+a directory entry does not guarantee secure erasure of the plaintext or
+its backups. Stage B covers implementation and documentation only. The
+author must separately approve Stage C after review.

@@ -60,3 +60,14 @@ with the tagged source and the digest and manifest present. Later commits
 may add the seal records, provided the tag is an ancestor and all of
 `src/` is identical to that tag. Verification needs neither legacy JSONL,
 ciphertext nor private keys. The -B option disables bytecode writes.
+
+## Failure recovery [R]
+
+| Condition | Author action |
+|---|---|
+| Failure before payload encryption | Expect no artifacts. Record the incident in DISCLOSURE, fix the cause, obtain review and use a new tag. |
+| A 2025 cell fails validation | Stop. Only the author inspects the indicated page and row. Log the check and reference without copying cell text. Any rule change requires independent review and a new tag. |
+| Crash after writing ciphertext or another partial output | A rerun refuses existing artifacts. Log the event and verify that the legacy file is intact. Only the author may delete the partial artifacts and retry from the same unchanged tag. |
+| Readback or legacy removal fails after publication | Stop and preserve the files. Log the event. Check all three artifacts, verify the digest in memory and check the old file's hash before any author-only cleanup. |
+| Key lost or wrong after sealing | Preserve the committed digest. Rebuild from the same tag, PDF hash and versions. Require MATCH with `--verify-2025`. After review and custody proof, use a separate author-controlled recovery procedure to re-encrypt those exact bytes to new recipients. Log the replacement. Never overwrite the commitment or repurpose the one-time seal command. |
+| `--verify-2025` reports MISMATCH | Do not overwrite anything. Compare the environment versions, source hash and tag with the manifest. Report the discrepancy to the author. |
