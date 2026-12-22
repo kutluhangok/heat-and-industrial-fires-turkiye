@@ -9,10 +9,12 @@ WRAP = re.compile(r"(?<=[^\W\d_])-[ \t]*\r?\n[ \t]*(?=[^\W\d_])")
 WORDS = dict(zip("bir iki üç dört beş altı yedi sekiz dokuz on".split(), range(1, 11)))
 NUMBER = rf"(?:[0-9]+|(?:{'|'.join(WORDS)})\b)"
 NOUN = r"(?:kişi|işçi|çalışan|itfaiye eri|itfaiyeci)"
-MODIFIER = r"(?:(?:ağır/hafif|ağır|hafif)(?: şekilde)? )?"
+MODIFIER = r"(?:(?:ağır/hafif|ağır|hafif|ölümcül)(?: şekilde)? )?"
 LABELS = {
-    "deaths_n": r"(?:öl(?:ü|dü|üm)|(?:hayatını|yaşamını) (?:kaybet|yitir))\w*",
-    "injured_n": r"yaral(?:ı|an)\w*",
+    # Exclude both longer words before the shorter ölü alternative can match.
+    "deaths_n": (r"(?:öl(?!üm(?:cül|den))(?:ü|dü|üm)"
+                 r"|(?:hayatını|yaşamını) (?:kaybet|yitir)(?!m[ae]))\w*"),
+    "injured_n": r"yaral(?:ı|an)(?!m[ae])\w*",
     "affected_n": r"(?:dumandan )?etkilen(?:en|di|miş)\w*",
 }
 LABEL = "(?:" + "|".join(LABELS.values()) + ")"

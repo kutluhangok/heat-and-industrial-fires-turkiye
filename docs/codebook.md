@@ -74,6 +74,11 @@ in headings only. A field absent from a year's schema has no keys in its file.
   An absent category is
   null. An explicit zero stays zero. Affected counts remain separate from
   injuries. Totals sum known counts without inferring unreported counts.
+- [P] The parser rejects an immediate Turkish negation suffix (`ma` or
+  `me`) after yaralı, yaralan, kaybet or yitir. It excludes ölümden and
+  ölümcül from death labels. Ölümcül can modify an explicit injury label.
+  [R] The author manually adjudicates any 2025 partial or unparsed cell
+  and logs the decision in [DISCLOSURE](DISCLOSURE.md) without cell text.
 - [P] `casualty_parse_status` is `parsed` when recognized expressions account
   for the cell apart from separators, `partial` when some text remains after
   matching at least one count or parentheses were set aside, and `unparsed`
