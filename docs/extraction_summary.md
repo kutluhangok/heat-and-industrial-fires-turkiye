@@ -4,7 +4,7 @@
 These are transcription checks for the full appendices, including both reported
 event types. No seasonal, geographic or outcome filter was applied.
 
-| KMO annual report | PDF pages, inclusive | Pages | Initial grid rows | Expected [U] | Saved [P] | Saved − expected | Initial method [P] |
+| KMO annual report | PDF pages, inclusive | Pages | Initial grid rows | Expected [P] | Saved [P] | Saved − expected | Initial method [P] |
 |---|---|---:|---:|---:|---:|---:|---|
 | 2018 | 13–18 | 6 | 436 | 436 | 436 | 0 | Standard |
 | 2019 | 19–31 | 13 | 541 | 541 | 541 | 0 | Standard |
@@ -14,10 +14,14 @@ event types. No seasonal, geographic or outcome filter was applied.
 | 2025 | 15–36 | 22 | 755 | 755 | 755 | 0 | Standard |
 
 [P] The primary sources are the Ek-1 tables on the pages above, identified by
-[local PDF hashes](analysis_log.md#2026-12-20--ek-1-extraction). [U] The expected
-counts came from the project brief. Their independent derivation was not audited.
-See also the [KMO 2025 annual report](https://kmo.org.tr/uploads/editor/2026-06-17-13-10-39-933169.pdf)
-listed in [protocol §J](protocol.md#j-official-source-table).
+[local PDF hashes](analysis_log.md#2026-12-20--ek-1-extraction). [P] Report
+text confirms the expected totals on PDF pages 4 and 6 (2018), 3 and 6
+(2019), 4 and 7 (2020 and 2021), and 4 and 7 (2022).
+[P] The original 2025 run counted 755 appendix rows. [V] The earlier
+[headline check in protocol §G.2](protocol.md#g2-what-has-been-seen-what-remains-unseen)
+records the same total from the [KMO report](https://kmo.org.tr/uploads/editor/2026-06-17-13-10-39-933169.pdf).
+[U] The author also reports 755 in the Excel table. Neither the workbook
+nor the page number for the 2025 narrative total was checked in Stage B.
 
 ## Why two initial counts differed
 
@@ -100,6 +104,29 @@ establish geographic accuracy. One row each in 2018 and 2022 lacked a match.
 [P] The private comparison contains 39,447 field changes including derived
 columns and metadata. Reversing them in memory reproduced each of the five
 original file digests. No validation-year row was included.
+
+## Stage B in-memory checks • 2026-12-22
+
+[P] All 28,051 raw UTF-8 cells matched O2 byte for byte. The only derived
+field to change was `casualty_parse_status`. In 2,200 rows it changed
+from unparsed to placeholder. All other fields had zero changes.
+No local JSONL was replaced. The annual death and injury counts and
+differences in the reconciliation table above are unchanged.
+
+| Year | Raw cells | Parsed | Placeholder | Partial | Unparsed | Status changes |
+|---|---:|---:|---:|---:|---:|---:|
+| 2018 | 3,924 | 48 | 388 | 0 | 0 | 388 |
+| 2019 | 5,951 | 58 | 483 | 0 | 0 | 483 |
+| 2020 | 5,423 | 60 | 433 | 0 | 0 | 433 |
+| 2021 | 5,122 | 47 | 347 | 0 | 0 | 347 |
+| 2022 | 7,631 | 38 | 549 | 0 | 0 | 549 |
+
+[P] The pinned pdfplumber check matched 28,048 cells exactly. In three
+2022 combined location cells it returned one additional internal ASCII
+space. All non-whitespace characters agreed. The check reports these
+differences separately and leaves both readings untouched. [U] The
+earlier reviewer's report of full agreement may reflect different
+comparison settings. Its exact comparison procedure was unavailable.
 
 ## What remains unverified
 

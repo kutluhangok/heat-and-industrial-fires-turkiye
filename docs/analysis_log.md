@@ -131,3 +131,34 @@ suite per change, in this order.
 | `ek1_2021.jsonl` | `a149959a3fb170da77aa3dd72a786b6f0180f51ad6f7e29b042af9b9dfd51cfa` |
 | `ek1_2022.jsonl` | `ad8c9a42520c2cfbce1268486dff99087401edf3017befd6df56a55625dd402e` |
 | `ek1_diff_2018_2022.jsonl` | `df8e20615bd8ecf996f1e38f1e5fa6a0c0c2928cfbe75dc1e1f3857046792f27` |
+
+## Review addendum and Stage B • 2026-12-22
+
+[U] The author supplied the following review history. O2 and Five refer
+to the five SHA-256 records in the tables above. The precise subset of
+development files used by the reviewer was not independently checked.
+
+| Date | Operation | Base | Inputs | Scope | Status |
+|---|---|---|---|---|---|
+| 2026-12-20 | Review addendum to the aggregate diagnostics above | 65bab21 + E1 | Six and O1 | Additional 2025 aggregates included company-word overlap counts per column, characters outside the table area and pdfplumber table and row counts | exploratory, read-only |
+| 2026-12-22 | Reviewer, working tree | 65bab21 + E2 | Development period only, Five/O2 | Working-tree review before Stage A. No 2025 file opened | exploratory, read-only |
+| 2026-12-22 | Reviewer, Stage A commits | f183eaf and 49d2f5a | Development period only, Five/O2 | Review after local commits. No 2025 file opened | exploratory, read-only |
+
+[P] Stage B engineering runs used Python 3.10.14, PyMuPDF 1.27.2.3 and
+pdfplumber 0.11.9 for the independent reader. Checks of source versions
+and Git status were administrative. The data and test runs follow.
+
+| Date | Script | Base | Inputs | Purpose and outcome | Status |
+|---|---|---|---|---|---|
+| 2026-12-22 | inline Python 18 | 1bd7f45 | Five and O2 | Verify input hashes and locate expected event totals in report text | exploratory |
+| 2026-12-22 | inline Python 19 | 1bd7f45 | Five and O2 | Compare pdfplumber cells. Exact agreement on 2018–2021. A single-table assumption failed on all 23 pages in 2022 | exploratory |
+| 2026-12-22 | inline Python 20 | 1bd7f45 | 2022 PDF | Inspect grid dimensions on pages 22, 42 and 44. Separate a 3-column grid from the 13-column appendix | exploratory |
+| 2026-12-22 | `python -B -m src.extract.qa`, first draft | 1bd7f45 + B6a | Five and O2 | All raw cells matched O2. Strict reader comparison stopped on three differences in 2022 | exploratory |
+| 2026-12-22 | inline Python 21 | 1bd7f45 + B6a | 2022 PDF and O2 | Compare eight x tolerances. Same three whitespace insertions throughout | exploratory |
+| 2026-12-22 | inline Python 22 | 1bd7f45 + B6a | 2022 PDF and O2 | Confirm one internal ASCII space in each of three combined location cells. No text displayed | exploratory |
+| 2026-12-22 | `python -B -m src.extract.qa`, revised | 1bd7f45 + B6b | Five and O2 | 28,051 identical raw cells against O2, 2,200 status changes only. Second reader had three whitespace-only differences, zero others. No output files replaced | exploratory |
+
+[P] B6a and B6b identify SHA-256 of concatenated `src/extract/*.py` in
+filename order, respectively
+`2954e02d284d5822322ba6eb67a519922445051f425a90d24c0b0b655b27279a`
+and `b8f275910dc25f442f70bd91113539e691c0d807421113d9dffd59a4685372e9`.

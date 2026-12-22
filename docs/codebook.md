@@ -67,14 +67,21 @@ in headings only. A field absent from a year's schema has no keys in its file.
   extraction never shifts dates or fills in days.
 - [P] `event_type` maps normalized yangın to `fire` and patlama to
   `explosion`. Unknown labels block the batch.
-- [P] `deaths_n`, `injured_n` and `affected_n` sum explicit numeric counts
-  by label, including forms with kişi, işçi or çalışan. An absent category is
+- [P] `deaths_n`, `injured_n` and `affected_n` sum explicit counts by label,
+  including digits, Turkish number words bir through on, label-first forms
+  with a colon, severity modifiers and intervening nouns such as itfaiye eri.
+  Parenthetical details are excluded to avoid counting a subset twice.
+  An absent category is
   null. An explicit zero stays zero. Affected counts remain separate from
   injuries. Totals sum known counts without inferring unreported counts.
 - [P] `casualty_parse_status` is `parsed` when recognized expressions account
   for the cell apart from separators, `partial` when some text remains after
-  matching at least one count, and `unparsed` when no count matches, including
-  blank or dash placeholders. Partial matches keep all recognized counts.
+  matching at least one count or parentheses were set aside, and `unparsed`
+  when no count matches. Empty strings, a single hyphen, en dash, em dash
+  or question mark receive `placeholder`.
+- [R] For the ≥1 casualty indicator use 1 if any count is positive and
+  0 otherwise. Exclude placeholder rows in a sensitivity analysis.
+  [U] The meaning of a dash in the KMO tables remains uncertain.
 
 ## Local reproduction
 
@@ -99,6 +106,12 @@ source hash and row reference. It rejects changes to previously retained raw
 cells. `ek1_diff_2018_2022.jsonl` stores year, page, row index, field, change
 type and before/after values. It is private and protected against overwrite.
 A normal rerun leaves it alone.
+
+[R] For read-only QA install `src/extract/requirements-qa.txt` and run
+`python -B -m src.extract.qa` with the development JSONL baseline present.
+The command compares PyMuPDF with that baseline and with pinned pdfplumber.
+It reports whitespace-only discrepancies separately and stops on other cell
+differences. PyMuPDF remains the extractor.
 
 ## Locked, exposure-blinded temporal validation
 

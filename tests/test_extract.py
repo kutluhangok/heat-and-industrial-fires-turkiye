@@ -64,8 +64,8 @@ class FieldTests(unittest.TestCase):
             ("0 ölü, 1 yaralı + 2 yaralı", 0, 3, None, "parsed"),
             ("1 yaralı, 3 ?", None, 1, None, "partial"),
             ("2 etkilenen", None, None, 2, "parsed"),
-            ("-", None, None, None, "unparsed"),
-            ("", None, None, None, "unparsed"),
+            ("-", None, None, None, "placeholder"),
+            ("", None, None, None, "placeholder"),
             ("5 kişi", None, None, None, "unparsed"),
         ]:
             with self.subTest(value=value):

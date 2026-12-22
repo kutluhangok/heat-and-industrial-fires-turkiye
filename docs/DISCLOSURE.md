@@ -84,3 +84,17 @@ guarantee of secrecy. The source PDF remains in `data/raw/`. Removing
 a directory entry does not guarantee secure erasure of the plaintext or
 its backups. Stage B covers implementation and documentation only. The
 author must separately approve Stage C after review.
+
+## 2026-12-22 • Information available before the grammar revision
+
+- [U] The reviewer's 2026-12-20 aggregate diagnostics also included
+  company-word overlap counts by column, characters outside the table and
+  pdfplumber table and row counts. The reported 2025 whitelist word
+  frequencies informed the revised casualty grammar before tagging.
+  The aggregate vocabulary was therefore available during development.
+- [U] The working-tree review and the review of commits `f183eaf` and
+  `49d2f5a` on 2026-12-22 used real data only from 2018–2022. The
+  reviewer reported no 2025 file access in either review.
+- [P] Stage B compared development-year extraction with the saved O2
+  files in memory. The 2025 PDF and legacy extract were not opened.
+  No weather data, linkage or geocoding were used.

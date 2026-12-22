@@ -6,11 +6,19 @@ from datetime import date
 
 # A line-final hyphen between letters can also be part of a compound.
 WRAP = re.compile(r"(?<=[^\W\d_])-[ \t]*\r?\n[ \t]*(?=[^\W\d_])")
+WORDS = dict(zip("bir iki üç dört beş altı yedi sekiz dokuz on".split(), range(1, 11)))
+NUMBER = rf"(?:[0-9]+|(?:{'|'.join(WORDS)})\b)"
+NOUN = r"(?:kişi|işçi|çalışan|itfaiye eri|itfaiyeci)"
+MODIFIER = r"(?:(?:ağır/hafif|ağır|hafif)(?: şekilde)? )?"
+LABELS = {
+    "deaths_n": r"(?:öl(?:ü|dü|üm)|(?:hayatını|yaşamını) (?:kaybet|yitir))\w*",
+    "injured_n": r"yaral(?:ı|an)\w*",
+    "affected_n": r"(?:dumandan )?etkilen(?:en|di|miş)\w*",
+}
+LABEL = "(?:" + "|".join(LABELS.values()) + ")"
 CASUALTY = re.compile(
-    r"(?<![\w.,])(?P<count>[0-9]+)\s*(?:(?:kişi|işçi|çalışan)\s+)?"
-    r"(?:(?P<deaths>ölü|öldü|hayatını kaybetti|yaşamını yitirdi)"
-    r"|(?P<injured>yaralı|yaralandı)"
-    r"|(?P<affected>(?:dumandan )?etkilen(?:en|di|miş)))\b"
+    rf"(?<![\w.,])(?P<count>{NUMBER}) *(?:{NOUN} )?{MODIFIER}(?P<label>{LABEL})\b"
+    rf"|\b{MODIFIER}(?P<first>{LABEL}) *: *(?P<after>{NUMBER})\b(?: {NOUN}\b)?"
 )
 
 
@@ -29,14 +37,22 @@ def parse_casualties(value: str) -> dict:
     """Only explicitly labelled numbers count. Keep missing categories unknown."""
     counts = dict(deaths_n=None, injured_n=None, affected_n=None)
     text = re.sub(r"(?<=[^\W\d_]),(?=\d)", ", ", turkish(value))
+    if text in {"", "-", "–", "—", "?"}:
+        return {**counts, "casualty_parse_status": "placeholder"}
+    # Parenthetical detail may repeat a subset of the stated total.
+    text, details = re.subn(r"\([^)]*(?:\)|$)", " ", text)
+    text = " ".join(text.split())
     for match in CASUALTY.finditer(text):
-        key = match.lastgroup + "_n"
-        counts[key] = (counts[key] or 0) + int(match["count"])
+        label = match["label"] or match["first"]
+        key = next(k for k, pattern in LABELS.items() if re.fullmatch(pattern, label))
+        token = match["count"] or match["after"]
+        number = WORDS[token] if token in WORDS else int(token)
+        counts[key] = (counts[key] or 0) + number
     remainder = re.sub(r"\bve\b|[\s,;/+().]", "", CASUALTY.sub(" ", text))
     if all(n is None for n in counts.values()):
         status = "unparsed"
     else:
-        status = "partial" if remainder else "parsed"
+        status = "partial" if remainder or details else "parsed"
     return {**counts, "casualty_parse_status": status}
 
 
