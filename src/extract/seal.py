@@ -14,14 +14,32 @@ from tempfile import TemporaryDirectory
 LEGACY_SHA256 = "30838ae7dfdf29088679ebee37df46de2fe07550f3d6ae365ba621dc60802c17"
 
 
-def check_tag(root):
-    def git(*args):
-        return subprocess.check_output(["git", *args], cwd=root, text=True).strip()
+TAG = re.compile(r"ek1-v[0-9]+\.[0-9]+")
 
-    git("describe", "--tags", "--exact-match", "HEAD")
-    git("ls-files", "--error-unmatch", "src/extract/seal.py")
-    if git("status", "--porcelain", "--untracked-files=all", "--", "src/extract"):
-        raise ValueError("Extractor must match the tagged commit")
+
+def git(root, *args):
+    return subprocess.check_output(["git", "--no-optional-locks", *args], cwd=root,
+                                   text=True, stderr=subprocess.DEVNULL).strip()
+
+
+def clean_main(root):
+    require(git(root, "branch", "--show-current") == "main", "main-branch")
+    require(not git(root, "status", "--porcelain", "-uno", "--ignore-submodules=none"),
+            "tracked-tree")
+    require(not git(root, "ls-files", "--others", "--exclude-standard", "--", "src"),
+            "untracked-source")
+    git(root, "ls-files", "--error-unmatch", "src/extract/seal.py", RECIPIENTS)
+
+
+def check_tag(root):
+    clean_main(root)
+    commit = git(root, "rev-parse", "HEAD")
+    refs = git(root, "for-each-ref", "--points-at=HEAD",
+               "--format=%(objecttype) %(refname:strip=2)", "refs/tags")
+    tags = [name for kind, name in (line.split() for line in refs.splitlines())
+            if kind == "tag" and TAG.fullmatch(name)]
+    require(len(tags) == 1, "annotated-tag")
+    return {"tag": tags[0], "commit_sha": commit}
 
 
 def csv_bytes(rows):

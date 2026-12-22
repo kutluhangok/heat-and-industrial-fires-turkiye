@@ -26,3 +26,14 @@ commit are `kmo_2025.sha256` (the plaintext CSV digest) and
 `kmo_2025.manifest`. Never stage incident rows. Do not decrypt or link to
 weather before OSF registration is recorded in
 [the disclosure](../../docs/DISCLOSURE.md) and the code release is tagged.
+
+## Tag selection [R]
+
+Stage C requires independent review of the exact commit containing all
+Stage B changes and the public recipients file, followed by author approval.
+Create the annotated tag `ek1-v1.0` on that commit. Seal from clean
+`main` with exactly one matching annotated tag at HEAD. Lightweight tags
+and other tag names do not qualify. Keep the entire tracked tree clean.
+Never move or delete a tag. If any file under `src/` changes after tagging,
+record the reason in the disclosure, repeat review and use a new annotated
+tag such as `ek1-v1.1` for the next attempt.
