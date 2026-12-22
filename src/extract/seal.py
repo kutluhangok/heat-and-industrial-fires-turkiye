@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -58,15 +59,47 @@ def compare_legacy(legacy, rows):
         raise ValueError("Validation raw cell mismatch")
 
 
-def encrypt(recipient, payload):
-    return subprocess.run(["age", "-r", recipient], input=payload,
-                          stdout=subprocess.PIPE, check=True).stdout
+HEADER = b"age-encryption.org/v1\n"
+PREFLIGHT = b"KMO synthetic age preflight v1\n"
+RECIPIENTS = "data/sealed/recipients.txt"
 
 
-def seal(root, recipient, extract, validate, totals):
+class CheckError(ValueError):
+    """Safe diagnostic containing only a check name and optional coordinates."""
+
+
+def require(ok, name):
+    if not ok:
+        raise CheckError(name)
+
+
+def encrypt(root, payload):
+    result = subprocess.run(["age", "-R", RECIPIENTS], cwd=root, input=payload,
+                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    require(result.returncode == 0, "age-exit")
+    require(result.stdout.startswith(HEADER), "age-header")
+    return result.stdout
+
+
+def preflight(root):
+    path = root / RECIPIENTS
+    require(path.is_file() and not path.is_symlink(), "recipients-file")
+    raw = path.read_bytes()
+    keys = raw.splitlines()
+    require(len(keys) == 2 and keys[0] != keys[1], "recipient-count")
+    # Check syntax first. age checks the actual recipients during the dry run.
+    require(all(re.fullmatch(rb"age1[023456789acdefghjklmnpqrstuvwxyz]{58}", k)
+                for k in keys), "recipient-format")
+    require(shutil.which("age") is not None, "age-path")
+    version = subprocess.run(["age", "--version"], cwd=root, capture_output=True)
+    require(version.returncode == 0 and version.stdout.strip(), "age-version")
+    encrypt(root, PREFLIGHT)
+    return {"age_version": version.stdout.decode().strip(),
+            "recipients_sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def seal(root, extract, validate, totals):
     check_tag(root)
-    if not re.fullmatch(r"age1[a-z0-9]+", recipient):
-        raise ValueError("Supply a public age recipient")
     data = root / "data"
     folder = data / "sealed"
     old = data / "processed" / "ek1_2025.jsonl"
@@ -76,20 +109,19 @@ def seal(root, recipient, extract, validate, totals):
         raise ValueError("Unexpected symlink in validation paths")
     if target.exists() or digest.exists():
         raise FileExistsError("Validation output already exists")
+    metadata = preflight(root)
     legacy = old.read_bytes()
     if hashlib.sha256(legacy).hexdigest() != LEGACY_SHA256:
         raise ValueError("Unexpected legacy plaintext")
-    # Check tool availability and recipient syntax before opening the report.
-    encrypt(recipient, b"preflight")
     rows = extract(2025, holdout=True)
     validate(2025, rows)
     totals(2025, rows)
     compare_legacy(legacy, rows)
     payload = csv_bytes(rows)
     checksum = hashlib.sha256(payload).hexdigest()
-    encrypted = encrypt(recipient, payload)
-    if not encrypted.startswith(b"age-encryption.org/v1\n"):
-        raise ValueError("Invalid age output")
+    require(hashlib.sha256((root / RECIPIENTS).read_bytes()).hexdigest()
+            == metadata["recipients_sha256"], "recipients-changed")
+    encrypted = encrypt(root, payload)
     with TemporaryDirectory(dir=folder) as tmp:
         pending = Path(tmp) / "ciphertext"
         pending.write_bytes(encrypted)

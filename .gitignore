@@ -3,6 +3,7 @@ data/raw/
 data/processed/
 data/sealed/*
 !data/sealed/README.md
+!data/sealed/recipients.txt
 !data/sealed/*.sha256
 *.xlsx
 *.xls

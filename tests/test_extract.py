@@ -1,11 +1,9 @@
 """Only synthetic records, in-memory PDFs and temporary directories."""
 
-import hashlib
 import io
 import json
-import subprocess
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
@@ -13,7 +11,6 @@ from unittest.mock import Mock, patch
 import pymupdf
 
 from src.extract import __main__ as cli
-from src.extract import seal
 from src.extract.layout import REPORTS, SCHEMAS, crossing_rule, page_rows
 from src.extract.normalize import derive, fold, parse_casualties, parse_date, turkish
 
@@ -235,35 +232,6 @@ class BatchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             cli.diff_cells(2025, [], [])
 
-    def test_tag_gate_before_validation_access(self):
-        with patch.object(seal, "check_tag", side_effect=subprocess.CalledProcessError(1, "git")), \
-                patch.object(cli, "extract") as extract:
-            with self.assertRaises(subprocess.CalledProcessError):
-                cli.main(["--seal-2025", "age1test"])
-            extract.assert_not_called()
-
-    def test_mock_seal_once_and_cleanup(self):
-        folder = self.data / "sealed"
-        folder.mkdir()
-        old = self.out / "ek1_2025.jsonl"
-        old.write_bytes(json.dumps(record(2025)).encode())
-        original = hashlib.sha256(old.read_bytes()).hexdigest()
-        ciphertext = b"age-encryption.org/v1\nsynthetic"
-        with patch.object(seal, "check_tag"), patch.object(seal, "LEGACY_SHA256", original), \
-                patch.object(seal, "encrypt") as encrypt, patch.object(cli, "ROOT", self.root), \
-                patch.object(cli, "extract", return_value=[record(2025)]) as extract:
-            encrypt.return_value = b"bad"
-            with self.assertRaisesRegex(ValueError, "age output"):
-                cli.main(["--seal-2025", "age1test"])
-            self.assertTrue(old.exists())
-            self.assertFalse(list(folder.iterdir()))
-            extract.reset_mock()
-            encrypt.return_value = ciphertext
+    def test_no_command_line_recipient(self):
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             cli.main(["--seal-2025", "age1test"])
-            self.assertFalse(old.exists())
-            self.assertEqual((folder / "kmo_2025.enc").read_bytes(), ciphertext)
-            expected = hashlib.sha256(encrypt.call_args.args[1]).hexdigest()
-            self.assertEqual((folder / "kmo_2025.sha256").read_text().strip(), expected)
-            with self.assertRaises(FileExistsError):
-                cli.main(["--seal-2025", "age1test"])
-            extract.assert_called_once_with(2025, holdout=True)

@@ -141,11 +141,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(allow_abbrev=False)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--diff", action="store_true", help="also save private changes against existing files")
-    mode.add_argument("--seal-2025", metavar="AGE_RECIPIENT", help="tagged validation run only")
+    mode.add_argument("--seal-2025", action="store_true", help="tagged validation run only")
     args = parser.parse_args(argv)
-    if args.seal_2025 is not None:
+    if args.seal_2025:
         from .seal import seal
-        seal(ROOT, args.seal_2025, extract, validate, totals)
+        seal(ROOT, extract, validate, totals)
         return
     save({year: extract(year) for year in DEFAULT_YEARS}, diff=args.diff)
 
