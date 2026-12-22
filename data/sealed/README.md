@@ -1,14 +1,21 @@
 # 2025 locked, exposure-blinded temporal validation
 
-## Author-only key custody before tagging [R]
+## Key custody before tagging • Author decision of 2026-12-22
 
-1. Install age yourself. On your own machine generate two independent age
-   key pairs with age-keygen, one primary and one backup. Keep both private
-   identities outside the repository and outside all directories accessible
-   to assistants. Prefer separately protected external media or password
-   manager storage. Never put private keys in Git, chat, logs, environment
-   variables or command lines.
-2. Put exactly two distinct public age1 recipients in
+The author permits assistants to install age, generate keys and run the
+custody check. This permission does not extend to displaying or copying
+private identities. Stage C still requires independent review and express
+author approval.
+
+1. Use two independent classic X25519 key pairs, primary and backup.
+   For age v1.4.0 use `age-keygen -pq=false`. Keep private identities
+   outside the repository, currently in `~/.kmo-age/`. Secret key lines
+   must never be printed, logged, committed, put in chat, passed on a
+   command line or stored in environment variables. Before the authorized
+   run put `~/.local/bin` first on PATH with
+   `export PATH="$HOME/.local/bin:$PATH"`. Check the executable hashes
+   against [the setup log](../../docs/analysis_log.md).
+2. Put exactly two distinct classic X25519 public age1 recipients in
    `data/sealed/recipients.txt`, one per line, primary first. Use no comments
    or blank lines. Commit the public file before independent review and
    tagging. Do not put private identities alongside it.
@@ -18,6 +25,9 @@
    and only the backup on the second. Compare each result to the original
    string locally. If either fails, stop. Log only **both keys verified**
    after both comparisons succeed. Tool preflight cannot prove key custody.
+
+[R] Consider keeping a hash-verified backup of the source PDF. The author
+may also choose to store a copy of the backup identity on separate media.
 
 ## Artifact boundaries [R]
 

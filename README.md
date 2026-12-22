@@ -96,9 +96,7 @@ an adversarial review by a second AI system. The author is responsible for the c
 Code: MIT (`LICENSE`). Documents and results tables: CC BY 4.0 (`LICENSE-docs.md`).
 [V] The extractor dependency [PyMuPDF](https://github.com/pymupdf/PyMuPDF#licensing)
 has separate AGPLv3 and commercial licensing options.
-[U] The independent reviewer reported that pdfplumber reproduced all 37,866
-source cells. [P] The [Stage B comparison](docs/extraction_summary.md)
-on 2018–2022 found three whitespace-only differences across 28,051 cells.
+[P] An independent reviewer's whitespace-insensitive pdfplumber comparison found no differences on 37,866 cells (2026-12-20). An exact comparison on 2018-2022 found three whitespace-only differences in 28,051 cells and no others.
 Citation metadata: `CITATION.cff`.
 
 ## Author
