@@ -60,7 +60,11 @@ rereads all three files before removing the original plaintext JSONL.
 Record the outcome before committing the digest and manifest.
 
 Use `python -B -m src.extract --verify-2025` for an authorized in-memory
-comparison. This prints only MATCH or MISMATCH. Use a clean main checkout
+comparison. A fresh clone needs `git fetch --tags` before verification.
+Success prints `MATCH`. Failure exits with code 1 and prints
+`MISMATCH <reason>`, using a fixed check name without exception or
+cell text. Check local tag availability on `git-error`, the runtime on
+`environment` and the committed source on `source-diff`. Use a clean main checkout
 with the tagged source and the digest and manifest present. Later commits
 may add the seal records, provided the tag is an ancestor and all of
 `src/` is identical to that tag. Verification needs neither legacy JSONL,

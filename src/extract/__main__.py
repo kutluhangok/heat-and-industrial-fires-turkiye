@@ -148,15 +148,19 @@ def main(argv=None):
     mode.add_argument("--verify-2025", action="store_true", help="read-only CSV digest comparison")
     args = parser.parse_args(argv)
     if args.verify_2025:
+        from .seal import VERIFY_REASONS, verify
         try:
-            from .seal import verify
-            matches = verify(ROOT, extract, validate)
+            if verify(ROOT, extract, validate):
+                print("MATCH")
+                return
+            reason = "digest"
+        except CheckError as exc:
+            code = exc.args[0] if exc.args else None
+            reason = code if isinstance(code, str) and code in VERIFY_REASONS else "validation"
         except Exception:
-            matches = False
-        print("MATCH" if matches else "MISMATCH")
-        if not matches:
-            raise SystemExit(1)
-        return
+            reason = "validation"
+        print(f"MISMATCH {reason}")
+        raise SystemExit(1)
     if args.seal_2025:
         from .seal import checking, seal
         try:

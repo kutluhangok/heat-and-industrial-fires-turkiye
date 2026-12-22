@@ -154,6 +154,9 @@ class SealTests(unittest.TestCase):
         self.assertEqual(self.invoke(error=check), "")
         self.assertTrue(self.old.exists() or self.old.is_symlink())
 
+    def mismatch(self, reason):
+        self.assertEqual(self.invoke("--verify-2025", 1), f"MISMATCH {reason}\n")
+
     def test_tag_selection(self):
         self.refused("annotated-tag")
         self.git("tag", "ek1-v1.0")
@@ -368,12 +371,12 @@ class SealTests(unittest.TestCase):
         self.assertEqual(self.invoke("--verify-2025"), "MATCH\n")
         self.assertEqual(snapshot, {p: p.stat().st_mtime_ns for p in self.root.rglob("*") if p.is_file()})
         self.rows[0]["company_raw"] = "SENSITIVE"
-        self.assertEqual(self.invoke("--verify-2025", 1), "MISMATCH\n")
+        self.mismatch("digest")
         self.rows[0]["company_raw"] = 'A,"B"\nC'
         (self.root / "src/extract/seal.py").write_text("changed")
         self.git("add", "src")
         self.commit()
-        self.assertEqual(self.invoke("--verify-2025", 1), "MISMATCH\n")
+        self.mismatch("source-diff")
 
     def test_environment_before_inputs(self):
         self.tag()
@@ -391,8 +394,7 @@ class SealTests(unittest.TestCase):
         self.invoke()
         for obj, attr, value in runtime_changes:
             with self.subTest(verify=attr), patch.object(obj, attr, value):
-                with self.assertRaisesRegex(CheckError, "^environment$"):
-                    seal.verify(self.root, cli.extract, cli.validate)
+                self.mismatch("environment")
 
     def test_environment_manifest(self):
         self.tag()
@@ -402,8 +404,7 @@ class SealTests(unittest.TestCase):
         for field in ("python_version", "unidata_version", "pymupdf_version", "mupdf_version"):
             with self.subTest(field=field):
                 manifest.write_text(json.dumps({**meta, field: "0.0"}))
-                with self.assertRaisesRegex(CheckError, "^environment$"):
-                    seal.verify(self.root, cli.extract, cli.validate)
+                self.mismatch("environment")
         manifest.write_text(json.dumps({**meta, "python_version": "3.10.99"}))
         self.assertEqual(self.invoke("--verify-2025"), "MATCH\n")
 
@@ -414,13 +415,25 @@ class SealTests(unittest.TestCase):
         meta = json.loads(manifest.read_text())
         self.git("tag", "ek1-v0.0")
         self.tag("unrelated")
-        for field, value in [("tag", "unrelated"), ("tag", "ek1-v0.0"),
-                             ("commit_sha", "0"*40), ("csv_sha256", "0"*64)]:
+        for field, value, reason in [("tag", "unrelated", "manifest-tag"),
+                                     ("tag", "ek1-v0.0", "tag-type"),
+                                     ("tag", "ek1-v123.123", "git-error"),
+                                     ("commit_sha", "0"*40, "tag-commit"),
+                                     ("csv_sha256", "0"*64, "digest")]:
             manifest.write_text(json.dumps({**meta, field: value}))
-            self.assertEqual(self.invoke("--verify-2025", 1), "MISMATCH\n")
+            self.mismatch(reason)
         manifest.write_text(json.dumps(meta))
         digest.write_text("a"*64 + "\n")
-        self.assertEqual(self.invoke("--verify-2025", 1), "MISMATCH\n")
+        self.mismatch("digest")
+        self.pdf.write_bytes(b"wrong")
+        self.mismatch("source-hash")
+
+    def test_verification_private_errors(self):
+        self.tag()
+        self.invoke()
+        for exc in (RuntimeError("SENSITIVE"), CheckError("SENSITIVE")):
+            cli.extract.side_effect = exc
+            self.mismatch("validation")
 
     def test_unrelated_tag_history(self):
         self.tag()
@@ -435,4 +448,4 @@ class SealTests(unittest.TestCase):
         meta.update(tag="ek1-v88.0", commit_sha=self.git("rev-parse", "HEAD"))
         manifest.write_text(json.dumps(meta))
         self.git("checkout", "-q", "main")
-        self.assertEqual(self.invoke("--verify-2025", 1), "MISMATCH\n")
+        self.mismatch("ancestry")

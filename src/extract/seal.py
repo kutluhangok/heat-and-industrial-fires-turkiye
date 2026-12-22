@@ -27,6 +27,11 @@ PREFLIGHT = b"KMO synthetic age preflight v1\n"
 RECIPIENTS = "data/sealed/recipients.txt"
 FORMAT = "canonical CSV v1"
 PINNED_RUNTIME = ("3.10", "13.0.0", "1.27.2.3", "1.27.2")
+VERIFY_REASONS = frozenset({
+    "main-branch", "tracked-tree", "untracked-source", "artifact-path", "manifest-tag",
+    "tag-type", "tag-commit", "ancestry", "source-diff", "environment", "pymupdf-pin",
+    "source-path", "source-hash", "validation", "digest", "git-error",
+})
 FIELDS = [
     "report_year", "source_sha256", "page", "row_index", "extraction_method", "pymupdf_version",
     *(f"{key}_{suffix}" for key, _ in SCHEMAS[2025] if key != "gutter"
@@ -262,21 +267,34 @@ def seal(root, extract, validate, totals):
 
 def verify(root, extract, validate):
     """Allow later documentation commits only with byte-identical tagged source."""
-    clean_main(root)
+    with checking("git-error"):
+        clean_main(root)
     _, digest, manifest = artifact_paths(root)
-    metadata = json.loads(manifest.read_bytes())
-    tag = metadata["tag"]
-    require(TAG.fullmatch(tag), "manifest-tag")
+    with checking("manifest-tag"):
+        metadata = json.loads(manifest.read_bytes())
+        tag = metadata["tag"]
+        require(TAG.fullmatch(tag), "manifest-tag")
     ref = f"refs/tags/{tag}"
-    require(git(root, "cat-file", "-t", ref) == "tag", "tag-type")
-    commit = git(root, "rev-parse", ref + "^{commit}")
-    require(commit == metadata["commit_sha"], "tag-commit")
-    git(root, "merge-base", "--is-ancestor", commit, "HEAD")
-    git(root, "diff", "--quiet", commit, "--", "src/")
+    with checking("git-error"):
+        require(git(root, "cat-file", "-t", ref) == "tag", "tag-type")
+        commit = git(root, "rev-parse", ref + "^{commit}")
+        require(commit == metadata["commit_sha"], "tag-commit")
+        try:
+            git(root, "merge-base", "--is-ancestor", commit, "HEAD")
+        except subprocess.CalledProcessError as exc:
+            raise CheckError("ancestry" if exc.returncode == 1 else "git-error") from None
+        try:
+            git(root, "diff", "--quiet", commit, "--", "src/")
+        except subprocess.CalledProcessError as exc:
+            raise CheckError("source-diff" if exc.returncode == 1 else "git-error") from None
     with checking("environment"):
         check_environment(metadata)
-    check_version(root)
-    rows = validated_rows(read_pdf(root), extract, validate)
+    with checking("pymupdf-pin"):
+        check_version(root)
+    with checking("source-hash"):
+        source = read_pdf(root)
+    rows = validated_rows(source, extract, validate)
     checksum = sha(csv_bytes(rows))
-    return (metadata["csv_sha256"] == checksum
-            and digest.read_bytes() == (checksum + "\n").encode("ascii"))
+    with checking("digest"):
+        return (metadata["csv_sha256"] == checksum
+                and digest.read_bytes() == (checksum + "\n").encode("ascii"))
