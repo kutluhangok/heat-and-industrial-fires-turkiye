@@ -175,3 +175,9 @@ observations to [the disclosure](DISCLOSURE.md).
 - The primary outcome does not use casualties. Secondary casualty outcomes use frozen
   fields plus the overlay; a sensitivity analysis uses frozen fields only.
 - Any listing tool lives outside src/ so that --verify-2025 keeps matching.
+- Scope extension, fixed before any cell is viewed: also flag parsed cells in which a
+  death, injury or affected label matched a word form outside this list:
+  ölü, öldü, ölüm, yaralı, yaralandı, yaralanan, yaralanmış, etkilenen, etkilendi,
+  etkilenmiş, "hayatını kaybetti", "yaşamını yitirdi".
+  The listing tool reports the number of such cells first. The author decides whether to
+  read them. The same rules apply to them.

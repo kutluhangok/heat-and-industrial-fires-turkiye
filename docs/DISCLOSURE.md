@@ -175,3 +175,11 @@ No key material is included here.
   The 2025 arm remains a locked, exposure-blinded temporal validation.
 - [P] A fifth independent review (2026-12-22) read only the manifest, the digest, Git
   metadata, file modes and source code. It opened no 2025 input or private identity.
+
+## 2026-12-23 • Correction to the Stage C entry
+- [P] The seal displayed only the total of 398 restored cells. The split 363 company /
+  35 casualty comes from the reviewer's 2026-12-20 in-memory count of withheld fields in
+  the legacy 2025 run (analysis_log, 2026-12-20 review rows). The 2025 schema has no Diğer
+  column, so these were the only withheld fields, and 363 + 35 = 398.
+- [P] The repository was renamed to heat-and-industrial-fires-turkiye on 2026-12-22.
+  `main` and tag ek1-v1.0 were pushed before the rename (main b5f7b4d); the old URL redirects.

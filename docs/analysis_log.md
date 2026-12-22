@@ -307,3 +307,10 @@ All three pdfplumber differences were whitespace only.
 into 363 company and 35 casualty cells comes from the author's Stage D
 instructions and was not independently recomputed. Status counts above
 follow the order parsed, partial, unparsed, placeholder.
+
+[P] Correction (2026-12-23) — The seal displayed only 398 restored cells. The reviewer's 2026-12-20 in-memory count of withheld fields in the legacy 2025 run gave 363 company + 35 casualty = 398. The 2025 schema has no Diğer column, so these were the only withheld fields.
+
+| Date | Operation | Base | Inputs | Outcome | Status |
+|---|---|---|---|---|---|
+| 2026-12-22 | Push `main` and `ek1-v1.0` | b5f7b4d | main b5f7b4d, annotated tag ek1-v1.0 at 61c648e | [P] Both refs were pushed before the rename to `heat-and-industrial-fires-turkiye`. The old URL redirects. | administrative |
+| 2026-12-23 (logged) | Sixth independent review | b5f7b4d | Stage D commits 18fb1ca, 2549363 and b5f7b4d | Reviewed the Stage D commits without opening any 2025 input. | read-only |
