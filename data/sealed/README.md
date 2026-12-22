@@ -37,3 +37,26 @@ and other tag names do not qualify. Keep the entire tracked tree clean.
 Never move or delete a tag. If any file under `src/` changes after tagging,
 record the reason in the disclosure, repeat review and use a new annotated
 tag such as `ek1-v1.1` for the next attempt.
+
+## Stage C integrity procedure [R]
+
+After the custody proof, review, approval and tag, use
+`python -B -m src.extract --seal-2025` once. The preflight must succeed
+before reading either 2025 input. Check the pinned PyMuPDF version, exact
+input hashes, output absence and ignore policy. Compare the restored raw
+cell count and require zero changes to previously retained cells. Review
+only aggregate status counts and differences from 20 deaths and 173 injuries.
+Do not adjust the records to match totals.
+
+Check the manifest against the reviewed commit and tag, Python, PyMuPDF
+and age versions, input and recipient hashes, 755 rows and the
+[canonical CSV v1 specification](../../docs/codebook.md). The program
+rereads all three files before removing the original plaintext JSONL.
+Record the outcome before committing the digest and manifest.
+
+Use `python -B -m src.extract --verify-2025` for an authorized in-memory
+comparison. This prints only MATCH or MISMATCH. Use a clean main checkout
+with the tagged source and the digest and manifest present. Later commits
+may add the seal records, provided the tag is an ancestor and all of
+`src/` is identical to that tag. Verification needs neither legacy JSONL,
+ciphertext nor private keys. The -B option disables bytecode writes.

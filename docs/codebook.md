@@ -102,23 +102,17 @@ A normal rerun leaves it alone.
 
 ## Locked, exposure-blinded temporal validation
 
-[P] Synthetic tests cover the separate `--seal-2025 AGE_RECIPIENT` path,
-the tag gate, failure handling and repeat-run rejection using mocked
-encryption. [U] Actual encryption and the revised 2025 totals are pending.
-[R] Use only after author approval and an exact tag on the reviewed commit.
-Use the author's verified public age recipient and keep the private key
-outside the repository. Never send the private key in chat.
+[R] Follow the [author procedure](../data/sealed/README.md). The separate
+`--seal-2025` option accepts no keys on the command line. After author
+approval it uses the two committed public recipients. Only the CSV digest
+and the manifest are eligible for commit after the seal. The ignored
+ciphertext remains local. No decryption or exposure linkage is authorized.
 
-[R] Follow the [sealing instructions](../data/sealed/README.md). The planned
-run compares retained raw cells with the original JSONL in memory, emits
-aggregate differences only, and compares death and injury totals with
-20 and 173. It serializes the revised rows as UTF-8 CSV in memory with
-CRLF record separators, JSON-encoded review lists and blank null counts.
-It encrypts the CSV to `kmo_2025.enc`, writes the plaintext CSV digest to
-`kmo_2025.sha256` and removes the original JSONL only after verifying the
-writes and its original hash. No new plaintext file is required.
-Only the digest is eligible for Git after approval. No decryption or
-exposure linkage is authorized.
-
-[R] Record every run in [the log](analysis_log.md) and append new observations
-to [the disclosure](DISCLOSURE.md).
+[R] Canonical CSV v1 uses the exact field order recorded in the manifest,
+UTF-8 without a BOM, comma separators, minimal double quoting with doubled
+internal quotes and CRLF record endings. Preserve embedded newlines. Lists
+use Python JSON serialization with default separators and ASCII escapes.
+Blank typed counts represent null. Empty text remains empty text. Include
+a header and the final CRLF. Compute SHA-256 over these plaintext bytes
+in memory. Record every run in [the log](analysis_log.md) and append new
+observations to [the disclosure](DISCLOSURE.md).

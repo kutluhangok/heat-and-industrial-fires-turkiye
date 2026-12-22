@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 
 import pymupdf
 
+from .errors import CheckError, cell_check, require
 from .layout import REPORTS, page_rows
 from .normalize import derive
 
@@ -23,19 +24,24 @@ REPORTED = {
 }
 
 
-def extract(year, *, holdout=False):
+def extract(year, *, source=None):
     start, end, _ = REPORTS[year]
-    if (year == 2025) != holdout:
-        raise ValueError("Validation year requires separate extraction")
-    path = DATA / "raw" / f"kmo{year}.pdf"
-    if path.is_symlink() or path.parent.is_symlink() or DATA.is_symlink():
-        raise ValueError("Use local files in data/raw")
-    source = path.read_bytes()
+    if year == 2025:
+        require(source is not None, "validation-source")
+    else:
+        path = DATA / "raw" / f"kmo{year}.pdf"
+        if path.is_symlink() or path.parent.is_symlink() or DATA.is_symlink():
+            raise ValueError("Use local files in data/raw")
+        source = path.read_bytes()
     digest = hashlib.sha256(source).hexdigest()
     rows = []
     with pymupdf.open(stream=source, filetype="pdf") as document:
         for page in range(start, end + 1):
             for index, method, cells in page_rows(document[page - 1], year):
+                try:
+                    fields = derive(cells)
+                except Exception:
+                    raise CheckError(f"cell-derivation page {page} row {index}") from None
                 rows.append({
                     "report_year": year,
                     "source_sha256": digest,
@@ -43,27 +49,24 @@ def extract(year, *, holdout=False):
                     "row_index": index,
                     "extraction_method": method,
                     "pymupdf_version": pymupdf.__version__,
-                    **derive(cells),
+                    **fields,
                 })
     return rows
 
 
 def validate(year, rows):
     start, end, expected = REPORTS[year]
-    if len(rows) != expected:
-        raise ValueError(f"{year} expected {expected} rows, found {len(rows)}")
+    require(len(rows) == expected, "annual-row-count")
     per_page = Counter()
     for row in rows:
         page = row["page"]
         per_page[page] += 1
-        if row["report_year"] != year or row["row_index"] != per_page[page]:
-            raise ValueError(f"{year} invalid provenance or duplicate row index")
-        if row["event_type"] not in {"fire", "explosion"}:
-            raise ValueError(f"{year} unexpected event type")
-        if not row["date_iso"] or int(row["date_iso"][:4]) != year:
-            raise ValueError(f"{year} missing or inconsistent date year")
-    if set(per_page) != set(range(start, end + 1)):
-        raise ValueError(f"{year} missing or unexpected pages")
+        index = row["row_index"]
+        cell_check(row["report_year"] == year and index == per_page[page],
+                   "duplicate-or-invalid-provenance", page, index)
+        cell_check(row["event_type"] in {"fire", "explosion"}, "event-type", page, index)
+        cell_check(row["date_iso"] and row["date_iso"][:4] == str(year), "date-year", page, index)
+    require(set(per_page) == set(range(start, end + 1)), "missing-or-unexpected-page")
 
 
 def totals(year, rows):
@@ -142,10 +145,25 @@ def main(argv=None):
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--diff", action="store_true", help="also save private changes against existing files")
     mode.add_argument("--seal-2025", action="store_true", help="tagged validation run only")
+    mode.add_argument("--verify-2025", action="store_true", help="read-only CSV digest comparison")
     args = parser.parse_args(argv)
+    if args.verify_2025:
+        try:
+            from .seal import verify
+            matches = verify(ROOT, extract, validate)
+        except Exception:
+            matches = False
+        print("MATCH" if matches else "MISMATCH")
+        if not matches:
+            raise SystemExit(1)
+        return
     if args.seal_2025:
-        from .seal import seal
-        seal(ROOT, extract, validate, totals)
+        from .seal import checking, seal
+        try:
+            with checking("seal"):
+                seal(ROOT, extract, validate, totals)
+        except CheckError as exc:
+            raise SystemExit(str(exc)) from None
         return
     save({year: extract(year) for year in DEFAULT_YEARS}, diff=args.diff)
 

@@ -5,6 +5,7 @@ data/sealed/*
 !data/sealed/README.md
 !data/sealed/recipients.txt
 !data/sealed/*.sha256
+!data/sealed/kmo_2025.manifest
 *.xlsx
 *.xls
 *.pdf

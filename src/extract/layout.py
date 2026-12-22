@@ -2,6 +2,8 @@
 
 import pymupdf
 
+from .errors import cell_check, require
+
 # Inclusive, one-based PDF pages. A count mismatch blocks output replacement.
 REPORTS = {
     2018: (13, 18, 436),
@@ -55,38 +57,33 @@ def crossing_rule(path):
 
 def page_rows(page: pymupdf.Page, year: int):
     number = page.number + 1
-    label = f"{year} PDF page {number}"
     paths = page.get_drawings()
     method = "pymupdf.find_tables"
     if 2019 <= year <= 2021:
         filtered = [path for path in paths if not crossing_rule(path)]
-        if len(filtered) != len(paths) - 1:
-            raise ValueError(f"{label} expected one crossing rule")
+        require(len(filtered) == len(paths) - 1, f"one crossing rule page {number}")
         paths = filtered
         method += ".exclude_crossing_rule"
 
     tables = page.find_tables(paths=paths).tables
-    if len(tables) != 1:
-        raise ValueError(f"{label} expected one table, found {len(tables)}")
+    require(len(tables) == 1, f"one table page {number}")
     table = tables[0]
     header, *rows = table.extract()
     schema = SCHEMAS[year]
-    if ["".join((cell or "").split()) for cell in header] != [h for _, h in schema]:
-        raise ValueError(f"{label} unexpected header")
+    require(["".join((cell or "").split()) for cell in header] == [h for _, h in schema],
+            f"header page {number}")
 
     # Cross-check with text positions independently of horizontal grid lines.
     left, _, right, top = table.rows[0].cells[1]
     words = page.get_text("words", clip=(left, top, right, table.bbox[3]))
-    if len(words) != len(rows):
-        raise ValueError(f"{label} found {len(words)} type words for {len(rows)} rows")
+    require(len(words) == len(rows), f"type words page {number}")
 
     for index, values in enumerate(rows, 1):
-        if len(values) != len(schema):
-            raise ValueError(f"{label} row {index} unexpected width")
+        cell_check(len(values) == len(schema), "grid-width", number, index)
         cells = {key: v for (key, _), v in zip(schema, values)}
         # The blank gutter spans the entire body between two facing halves.
-        if year == 2025 and cells.pop("gutter") not in ("", None):
-            raise ValueError(f"{label} unexpected text in gutter")
-        if None in cells.values():
-            raise ValueError(f"{label} row {index} missing grid cell")
+        if year == 2025:
+            gutter = cells.pop("gutter")
+            cell_check(gutter in ("", None), "gutter", number, index)
+        cell_check(None not in cells.values(), "missing grid cell", number, index)
         yield index, method, cells
