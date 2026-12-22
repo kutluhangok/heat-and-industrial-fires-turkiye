@@ -98,3 +98,53 @@ author must separately approve Stage C after review.
 - [P] Stage B compared development-year extraction with the saved O2
   files in memory. The 2025 PDF and legacy extract were not opened.
   No weather data, linkage or geocoding were used.
+
+## 2026-12-22 • Third review, revisions and key setup before Stage C
+
+- [U] The independent review of `49d2f5a..08fba50` was read-only. It used
+  real data only from 2018–2022, compared the 2022 cells exactly with
+  pdfplumber, tested synthetic casualty phrases and ran 17 mutations
+  in a disposable copy. Six survived. The reviewer reported no installation
+  and no access to 2025 files. The verdict was REVISE BEFORE STAGE C.
+- [P] The reviewer clarified that the 2026-12-20 comparison of 37,866
+  cells ignored whitespace. The exact 2022 check gave 7,628 matches,
+  three additional internal spaces in pdfplumber location cells and
+  zero other differences, consistent with the logged checks here.
+- [P] The C1 grammar changes for negation and non-death labels used only
+  synthetic phrases and 2018–2022 data. The 2025 aggregate word frequencies
+  that informed the earlier grammar remain disclosed above. No additional
+  2025 input was used. All O2 files were preserved.
+- [P] The [revision runs](analysis_log.md) covered in-memory QA, 43
+  synthetic tests and 96 mutations, including 66 in the sealing module.
+  All tests passed and no mutation survived. Temporary repositories and
+  synthetic fixtures were used for tag and seal tests. No project tag,
+  actual seal, real validation verification or exposure linkage took place.
+
+### Key custody record • 2026-12-22
+
+[U] The setup assistant reported downloading `age-v1.4.0-darwin-arm64.tar.gz`
+from the [official age v1.4.0 release](https://github.com/FiloSottile/age/releases/tag/v1.4.0)
+and matching the archive digest published by GitHub. [P] The local tools
+in `~/.local/bin/` both reported v1.4.0 and matched the supplied binary hashes.
+
+| Artifact | SHA-256 |
+|---|---|
+| Archive [U] | `4df1e454ac5385da12332df159e74c1c834cd59aac80dc084d0dcac3a9ce4876` |
+| age [P] | `07af3c9eb6db71ff3a59ab89a08fa7af08bd80bbf4d8295b1c5fe0a61de2dc81` |
+| age-keygen [P] | `950cb06b5860ead929d6723d71e9aa126ff6a70f49ed3c7084a1e416dd78f152` |
+
+[U] According to the setup record, the first two default post-quantum
+keys were deleted unused. The extractor accepts classic X25519 recipients,
+so two independent identities were generated with `age-keygen -pq=false`.
+The private identities reside under `~/.kmo-age/` on internal storage
+(directory mode 700, files 600). The setup assistant reported that
+age v1.4.0 emits a quantum warning on stderr for classic recipients.
+The synthetic custody proof encrypted to both recipients and verified
+each identity separately at 22:15 +0300 on 2026-12-22. The recorded
+outcome was **both keys verified**. No 2025 data were used.
+Private identities and the archive were not inspected in this revision.
+
+The author removed the author-only custody restriction on 2026-12-22.
+Assistants may install age, generate keys and run the synthetic custody
+check. Secret lines must never be printed, logged or committed.
+No key material is included here.

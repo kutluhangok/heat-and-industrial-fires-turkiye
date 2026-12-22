@@ -192,3 +192,95 @@ M1 and M2 hash the respective harness files.
 | B7c | `d67a4e79a2b40d9177f9f8b4e3312b380c8358925f282ce116f0cfd1b63b1e65` |
 | M1 | `fe5699f298eaaae744095d6f4a92a55ac48614a6a3bea94781e2d2c746cf5c12` |
 | M2 | `1c9c13552b59b178489ecc89fd59c68a3380ecc754ffb908024ee37c27be1731` |
+
+## 2026-12-22 • Third review and key setup
+
+[U] Independent review supplied by the author. Five and O2 refer to the
+input hashes above. The reviewer used no 2025 file and installed nothing.
+The exact scratch and synthetic fixture hashes were not supplied.
+
+| Date | Command or operation | Base | Inputs | Purpose and outcome | Status |
+|---|---|---|---|---|---|
+| 2026-12-22 | Third independent review | 49d2f5a..08fba50 | Five and O2, 2018–2022 only | Read-only review. Three major issues, verdict REVISE BEFORE STAGE C | exploratory |
+| 2026-12-22 | Reviewer, exact pdfplumber comparison | 49d2f5a..08fba50 | 2022 PDF and O2 | 7,628 exact, three whitespace-only, zero other. The earlier 37,866-cell comparison ignored whitespace | exploratory |
+| 2026-12-22 | Reviewer, grammar probes | 08fba50 | Synthetic phrases | Reproduce false counts due to negation and non-death labels | exploratory, synthetic |
+| 2026-12-22 | Reviewer, mutation suite | 08fba50 | Scratch copy | Six of 17 mutations survived. Verification checkout, two version-pin calls, source scope, input timing and recipient length required tests | exploratory, synthetic |
+| 2026-12-22 | Setup assistant, age installation | 08fba50 | Archive and binaries below | Install the official Darwin arm64 release in the user's local bin directory | administrative |
+| 2026-12-22 | Setup assistant, age-keygen | 08fba50 | No incident data | Two default PQ identities discarded before use, then two classic identities generated | administrative |
+| 2026-12-22 | Setup assistant, synthetic age custody test | 08fba50 | Synthetic string, hash not supplied | 22:15 +0300, both keys verified | exploratory, synthetic |
+| 2026-12-22 | `shasum -a 256`, `age --version`, `age-keygen --version` | 08fba50 | Local binaries below | Verify the installed binaries on a process-local PATH. No private identity access | administrative |
+
+[U] The setup assistant reported downloading `age-v1.4.0-darwin-arm64.tar.gz`
+from the [official age v1.4.0 release](https://github.com/FiloSottile/age/releases/tag/v1.4.0)
+and matching the archive digest published by GitHub. [P] The local tools
+in `~/.local/bin/` both reported v1.4.0 and matched the supplied binary hashes.
+
+| Artifact | SHA-256 |
+|---|---|
+| Archive [U] | `4df1e454ac5385da12332df159e74c1c834cd59aac80dc084d0dcac3a9ce4876` |
+| age [P] | `07af3c9eb6db71ff3a59ab89a08fa7af08bd80bbf4d8295b1c5fe0a61de2dc81` |
+| age-keygen [P] | `950cb06b5860ead929d6723d71e9aa126ff6a70f49ed3c7084a1e416dd78f152` |
+
+[U] According to the setup record, the first two default post-quantum
+keys were deleted unused. The extractor accepts classic X25519 recipients,
+so two independent identities were generated with `age-keygen -pq=false`.
+The private identities reside under `~/.kmo-age/` on internal storage
+(directory mode 700, files 600). The setup assistant reported that
+age v1.4.0 emits a quantum warning on stderr for classic recipients.
+The synthetic custody proof encrypted to both recipients and verified
+each identity separately at 22:15 +0300 on 2026-12-22. The recorded
+outcome was **both keys verified**. No 2025 data were used.
+Private identities and the archive were not inspected in this revision.
+
+The author removed the author-only custody restriction on 2026-12-22.
+Assistants may install age, generate keys and run the synthetic custody
+check. Secret lines must never be printed, logged or committed.
+No key material is included here.
+
+## 2026-12-22 • Pre-tag revision runs
+
+[P] Commands used `/opt/anaconda3/bin/python3 -B`, abbreviated below as
+`python -B`. The environment check gave Python 3.10.14, Unicode 13.0.0,
+PyMuPDF 1.27.2.3, MuPDF 1.27.2 and Darwin arm64, macOS 15.6.1.
+The revision identifier is the local commit containing the working tree
+tested on top of the listed base. All tests were synthetic. The only
+real-data run was read-only QA on Five and O2 with pdfplumber 0.11.9.
+
+| Date | Command | Base + revision | Inputs | Outcome | Status |
+|---|---|---|---|---|---|
+| 2026-12-22 | `python -B -m unittest discover -s tests -p test_extract.py` | 08fba50 + c7a8315 | T-C1 | 15 passed, including synthetic negation and non-death phrases | exploratory, synthetic |
+| 2026-12-22 | `python -B -m src.extract.qa` | 08fba50 + c7a8315 | Five and O2 | All raw UTF-8 strings matched in memory. No files replaced. See aggregates below | exploratory |
+| 2026-12-22 | `python -B -m unittest discover -s tests -p test_seal.py -k environment` | c7a8315 + 2807582 | T-C2 | Two tests passed, including separate version substitutions | exploratory, synthetic |
+| 2026-12-22 | `python -B -m unittest discover -s tests -p test_seal.py` | 2807582 + b87e855 | T-C3 | 23 passed, including exact verification diagnostics | exploratory, synthetic |
+| 2026-12-22 | `python -B -m unittest discover -s tests -p test_seal.py` | b87e855 + fa4f5a8 | T-C4 | 25 passed, including synchronization order and failure | exploratory, synthetic |
+| 2026-12-22 | `python -B -m unittest discover -s tests` | fa4f5a8 + 6409ec6 | T-C5 | 43 passed | exploratory, synthetic |
+| 2026-12-22 | `python -B tests/mutations.py` | fa4f5a8 + 6409ec6 | T-C5 and H-C5 | Clean baseline passed, 96 detected, 66 in seal.py, zero survivors. Each guard and targeted rerun follows harness order and inherits the parent date, base, data and status | exploratory, synthetic |
+| 2026-12-22 | `python -B`, inline local link check | 6409ec6 + 6231603 | Both READMEs at 6231603 | Seven relative link targets resolved | administrative |
+
+[P] T-C1 hashes `test_extract.py`. T-C2 through T-C5 hash the concatenation
+of `test_extract.py` and `test_seal.py`. H-C5 hashes `tests/mutations.py`.
+
+| Key | SHA-256 |
+|---|---|
+| T-C1 | `565c8e5fd89003bedd3f1dfd0c8e661fee3cb31fdcf48c62fe532a085ec97640` |
+| T-C2 | `6372eb20468c9a524dcf3fc441abed09386ff40e8ddaa8df9b21909af24637d6` |
+| T-C3 | `11245e051927ada9ce14a86ce649b7cccca3ad8d5ca02d1594ba404f131fdc50` |
+| T-C4 | `5d0c84f8f766d387362bda42205c716249d10424f8980f906eee0c68c9406878` |
+| T-C5 | `4a736a52a59d36d869ae751a3fc81e43924e1f1c80f5f31700c0eab3a7a5b8b9` |
+| H-C5 | `ebd91f5ede5a5c87d2b2a96f711db924cad464d3d3ab8b6d3c4befa5b0468556` |
+
+[P] C1 used synthetic phrases and 2018–2022 data only. The prior
+2025 aggregate word-frequency disclosure still applies. Only
+`casualty_parse_status` differed from O2, changing 2,200 unparsed values to
+placeholders. Partial and unparsed counts were both zero in every year.
+Death and injury columns are annual transcription checks, with no adjustments.
+All three pdfplumber differences were whitespace only.
+
+| Year | Identical raw | Parsed | Placeholder | Table deaths / injuries | Text deaths / injuries | Reader differences |
+|---|---:|---:|---:|---|---|---:|
+| 2018 | 3,924 | 48 | 388 | 25 / 76 | 25 / 72 | 0 |
+| 2019 | 5,951 | 58 | 483 | 30 / 134 | 30 / 134 | 0 |
+| 2020 | 5,423 | 60 | 433 | 29 / 239 | 29 / 239 | 0 |
+| 2021 | 5,122 | 47 | 347 | 18 / 114 | 8 / 103 | 0 |
+| 2022 | 7,631 | 38 | 549 | 22 / 139 | 22 / 139 | 3 |
+| Total | 28,051 | 251 | 2,200 | 124 / 702 | 114 / 687 | 3 |
