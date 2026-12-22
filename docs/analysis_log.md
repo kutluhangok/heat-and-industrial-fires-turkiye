@@ -284,3 +284,26 @@ All three pdfplumber differences were whitespace only.
 | 2021 | 5,122 | 47 | 347 | 18 / 114 | 8 / 103 | 0 |
 | 2022 | 7,631 | 38 | 549 | 22 / 139 | 22 / 139 | 3 |
 | Total | 28,051 | 251 | 2,200 | 124 / 702 | 114 / 687 | 3 |
+
+## Stage C seal • 2026-12-22
+
+| Date | Operation | Base | Inputs | Outcome | Status |
+|---|---|---|---|---|---|
+| 2026-12-22 | Step 0 preconditions + `python -B -m unittest discover -s tests` | 61c648e | synthetic | 43 tests passed; runtime, tool and recipient hashes matched | administrative |
+| 2026-12-22 | `git tag -a ek1-v1.0` | 61c648e | — | tag object f1e409e2…, 22:57:16 +0300 | administrative |
+| 2026-12-22 | `python -B -m src.extract --seal-2025` | ek1-v1.0 | kmo2025.pdf bb9e36d1…; legacy 30838ae7… | 22:57:39 +0300. Restored 398, changed 0. Statuses 94/5/3/653. Totals (20, 180) vs (20, 173). CSV a87661c8… | validation seal, locked |
+| 2026-12-22 | post-seal file checks | ek1-v1.0 | sealed artifacts | header, modes 600, ignore policy, legacy removed, no tmp | administrative |
+| 2026-12-22 | `python -B -m src.extract --verify-2025` | ek1-v1.0 | kmo2025.pdf in memory | MATCH | validation check, read-only |
+| 2026-12-22 | fifth independent review | D1 parent + artifacts | manifest, digest, git metadata | consistent; no 2025 input opened | read-only |
+
+[P] SHA-256 of the two files recorded in D1 (`18fb1ca`)
+
+| File | SHA-256 of file contents |
+|---|---|
+| `kmo_2025.sha256` | `425e04b0b6c8409166bc3a5a1516ffbfbe6d62620f7217d0a5259c051ef5ac73` |
+| `kmo_2025.manifest` | `8d9b06d7a8e1052d8c827b04e73b763c5afa0abee0dccfb4fda0fdfbda9eab9b` |
+
+[P] The seal printed 398 restored cells in aggregate. [U] The split
+into 363 company and 35 casualty cells comes from the author's Stage D
+instructions and was not independently recomputed. Status counts above
+follow the order parsed, partial, unparsed, placeholder.

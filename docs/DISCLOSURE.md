@@ -148,3 +148,30 @@ The author removed the author-only custody restriction on 2026-12-22.
 Assistants may install age, generate keys and run the synthetic custody
 check. Secret lines must never be printed, logged or committed.
 No key material is included here.
+
+## 2026-12-22 • Stage C seal of the 2025 extraction
+- [P] Annotated tag `ek1-v1.0` (tag object f1e409e25d735c3c8cc704fd332f6a8cddc8ad19,
+  created 22:57:16 +0300) marks commit 61c648ecb18b1e3619f55b8c0eb2da927038c2e1.
+  The one-time seal ran at 2026-12-22 22:57:39 +0300 on Python 3.10.14, Unicode 13.0.0,
+  PyMuPDF 1.27.2.3, MuPDF 1.27.2 and age v1.4.0. It encrypted the canonical CSV v1
+  to the two committed recipients and removed the legacy plaintext JSONL.
+- [P] Canonical CSV SHA-256: a87661c887de86dfe069438cf7a1539fea4e901d06e154c69bf4e9356101067f
+  (755 rows, 54 fields). A pre-commit `--verify-2025` printed MATCH.
+- [P] Aggregates displayed during the seal, and nothing else:
+  - 398 restored raw cells (363 company, 35 casualty) and 0 changed retained cells;
+  - casualty statuses 94 parsed, 5 partial, 3 unparsed, 653 placeholder;
+  - totals 20 deaths and 180 injuries, against 20 and 173 in the report text.
+  No 2025 rows, dates, locations, names or cell text were displayed to any assistant.
+- [U] The +7 injury difference is unresolved and is not treated as an extraction error.
+  The table also differs from the narrative in 2018 (+4 injuries) and 2021 (+10 deaths,
+  +11 injuries). Under the original count-only grammar, the reviewer's 2026-12-20
+  diagnostic summed 169 injuries; the extended grammar raised the sum. Possible
+  contributors:
+  - narrative totals compiled differently from Ek-1;
+  - repeated counts within a cell;
+  - residual grammar false positives (see the codebook).
+  No value was adjusted.
+- [P] No decryption, weather access, exposure linkage, geocoding or modelling took place.
+  The 2025 arm remains a locked, exposure-blinded temporal validation.
+- [P] A fifth independent review (2026-12-22) read only the manifest, the digest, Git
+  metadata, file modes and source code. It opened no 2025 input or private identity.
