@@ -212,7 +212,7 @@ class BatchTests(unittest.TestCase):
             row, = cli.extract(2020)
         self.assertEqual(row["pymupdf_version"], pymupdf.__version__)
         self.assertEqual(row["injured_n"], 2)
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "^validation-source$"):
             cli.extract(2025)
         with self.assertRaises(ValueError):
             cli.save({2025: [record(2025)]})

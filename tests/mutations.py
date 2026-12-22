@@ -30,7 +30,7 @@ GUARDS = {
     "legacy-removal": "removal_guards", "legacy-path": "input_symlinks",
     "legacy-hash": "input_hashes", "recipients-changed": "recipient_changes",
     "manifest-tag": "verification_guards", "tag-type": "verification_guards",
-    "tag-commit": "verification_guards",
+    "tag-commit": "verification_guards", "environment": "test_environment",
 }
 
 
@@ -78,6 +78,34 @@ EXTRA = {
         ("verify-source", 'git(root, "diff", "--quiet", commit, "--", "src/")', "pass", "manifest_and_read"),
         ("verify-digest", 'and digest.read_bytes() == (checksum + "\\n").encode("ascii")', "", "verification_guards"),
         ("verify-manifest", 'metadata["csv_sha256"] == checksum', "True", "verification_guards"),
+        ("verify-clean-main", '        clean_main(root)\n    _, digest, manifest',
+         '        pass\n    _, digest, manifest', "verification_checkout"),
+        ("verify-pin", '        check_version(root)\n    with checking("source-hash")',
+         '        pass\n    with checking("source-hash")', "wrong_pin_before"),
+        ("narrow-source-diff", 'commit, "--", "src/"', 'commit, "--", "src/extract/seal.py"',
+         "verification_checkout"),
+        ("seal-pin", '        check_version(root)\n    with checking("preflight")',
+         '        pass\n    with checking("preflight")', "wrong_pin_before"),
+        ("early-legacy-read", 'metadata.update(preflight(root))',
+         '(root / "data/processed/ek1_2025.jsonl").read_bytes()\n        metadata.update(preflight(root))',
+         "preflight_before"),
+        ("recipient-length", "]{58}", "]+", "recipient_grammar"),
+        ("checking-leak", "except Exception:\n        raise CheckError(name)",
+         "except Exception as exc:\n        raise CheckError(str(exc))", "secret_free"),
+        ("no-stdout-redirect", "redirect_stdout(io.StringIO()), ", "", "secret_free"),
+        ("premature-unlink", "        publish(paths, encrypted, metadata)",
+         "        remove_legacy(old, legacy)\n        publish(paths, encrypted, metadata)",
+         "publication_readback"),
+        ("overwrite-instead-of-link", "path.hardlink_to(pending)", "pending.replace(path)",
+         "no_overwrite_during"),
+        ("swap-csv-fields", '"report_year", "source_sha256", "page", "row_index", "extraction_method"',
+         '"source_sha256", "report_year", "page", "row_index", "extraction_method"', "manifest_and_read"),
+        ("seal-environment", "metadata = check_environment()", "metadata = {}", "environment_before"),
+        ("verify-environment", "        check_environment(metadata)", "        pass", "test_environment"),
+        ("skip-fsync", "        sync_artifacts(paths)", "        pass", "fsync_order"),
+        ("late-fsync", '        sync_artifacts(paths)\n    with checking("legacy-removal"):\n        remove_legacy(old, legacy)',
+         '        pass\n    with checking("legacy-removal"):\n        remove_legacy(old, legacy)\n        sync_artifacts(paths)',
+         "fsync_order"),
     ],
     "layout": [
         ("page-range", "13, 18, 436", "14, 18, 436", "pinned_ranges"),
@@ -97,6 +125,12 @@ EXTRA = {
         ("date-year", 'row["date_iso"] and row["date_iso"][:4] == str(year)', "True", "validation_precedes"),
         ("default-isolation", "2021, 2022)", "2021, 2022, 2025)", "main_default"),
         ("diff-overwrite", "if (OUTPUT / name).exists():", "if False:", "private_diff"),
+        ("verify-exception-print", 'except Exception:\n            reason = "validation"',
+         'except Exception as exc:\n            print(exc)\n            reason = "validation"',
+         "verification_private_errors"),
+        ("unsafe-reason", 'reason = code if isinstance(code, str) and code in VERIFY_REASONS else "validation"',
+         "reason = str(exc)", "verification_private_errors"),
+        ("validation-source", 'require(source is not None, "validation-source")', "pass", "extract_version"),
     ],
     "normalize": [
         ("turkish-I", '"Iİ", "ıi"', '"Iİ", "ii"', "turkish_raw"),
@@ -104,6 +138,14 @@ EXTRA = {
         ("digit-wrap", r"(?<=[^\W\d_])-", r"(?<=[^\W_])-", "turkish_raw"),
         ("person-noun", "kişi|işçi", "işçi", "casualties"),
         ("word-boundary", r"(?<![\w.,])", "", "casualties"),
+        ("no-modifiers", " *(?:{NOUN} )?{MODIFIER}", " *(?:{NOUN} )?", "casualties"),
+        ("no-parentheses", r'text, details = re.subn(r"\([^)]*(?:\)|$)", " ", text)',
+         "details = 0", "casualties"),
+        ("no-word-numbers", r"""|(?:{'|'.join(WORDS)})\b""", "", "number_words"),
+        ("no-label-first", r"(?P<first>{LABEL}) *:", r"(?P<first>{LABEL}) *!", "casualties"),
+        ("negated-injury", "yaral(?:ı|an)(?!m[ae])", "yaral(?:ı|an)", "casualties"),
+        ("negated-death", "(?:kaybet|yitir)(?!m[ae])", "(?:kaybet|yitir)", "casualties"),
+        ("non-death-label", "(?!üm(?:cül|den))", "", "casualties"),
     ],
 }
 
@@ -120,6 +162,7 @@ def run(root, test=None):
 
 def main():
     survivors = []
+    seal_count = 0
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         folder = root / "src/extract"
@@ -129,8 +172,11 @@ def main():
             shutil.copy(path, root / "tests")
         if run(root):
             raise RuntimeError("Unmodified baseline failed")
-        for count, (name, path, modified, test) in enumerate(mutations(folder), 1):
+        cases = list(mutations(folder))
+        for name, path, modified, test in cases:
             compile(modified, str(path), "exec")
+        for count, (name, path, modified, test) in enumerate(cases, 1):
+            seal_count += path.name == "seal.py"
             original = path.read_text()
             try:
                 path.write_text(modified)
@@ -139,7 +185,7 @@ def main():
                 print(count, name, "survived" if name in survivors else "detected", flush=True)
             finally:
                 path.write_text(original)
-    print("Mutations", count, "survivors", survivors)
+    print("Mutations", count, "seal module", seal_count, "survivors", survivors)
     return int(bool(survivors))
 
 

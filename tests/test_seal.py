@@ -125,7 +125,7 @@ class SealTests(unittest.TestCase):
     def commit(self):
         self.git("status", "--short")
         staged = self.git("diff", "--cached", "--name-only").splitlines()
-        self.assertTrue(set(staged) <= {".gitignore", "src/extract/seal.py",
+        self.assertTrue(set(staged) <= {".gitignore", "src/extract/seal.py", "src/extract/normalize.py",
                                        "src/extract/requirements.txt", seal.RECIPIENTS,
                                        "data/sealed/kmo_2025.manifest", "data/sealed/kmo_2025.sha256"})
         self.git("commit", "-qm", "Synthetic fixture")
@@ -195,6 +195,8 @@ class SealTests(unittest.TestCase):
                             (KEYS + ["other"], "recipient-count"), ([KEYS[0]]*2, "recipient-count"),
                             ([KEYS[0], "not-a-key"], "recipient-format"),
                             ([KEYS[0], "age1short"], "recipient-format"),
+                            ([KEYS[0], "age1" + "p"*57], "recipient-format"),
+                            ([KEYS[0], "age1" + "p"*59], "recipient-format"),
                             ([KEYS[0], ""], "recipient-format")]:
             with self.subTest(error=error, count=len(keys)):
                 self.keys.write_text("\n".join(keys) + "\n")
@@ -211,15 +213,26 @@ class SealTests(unittest.TestCase):
 
     def test_preflight_before_either_input(self):
         self.tag()
-        self.old.write_bytes(b"wrong")
-        self.pdf.write_bytes(b"wrong")
-        for mode, error in [("pre-header", "age-header"), ("pre-error", "age-exit"),
-                            ("no-version", "age-version")]:
-            os.environ["SYNTHETIC_AGE"] = mode
-            self.refused(error)
-        (self.bin / "age").unlink()
-        os.environ["PATH"] = str(self.bin)
-        self.refused("age-path")
+        reads = []
+        read_bytes = Path.read_bytes
+
+        def watch(path):
+            # Count attempted reads even when privileged test users bypass chmod.
+            if path in (self.old, self.pdf):
+                reads.append(path)
+            return read_bytes(path)
+
+        self.old.chmod(0)
+        self.pdf.chmod(0)
+        with patch.object(Path, "read_bytes", watch):
+            for mode, error in [("pre-header", "age-header"), ("pre-error", "age-exit"),
+                                ("no-version", "age-version")]:
+                os.environ["SYNTHETIC_AGE"] = mode
+                self.refused(error)
+            (self.bin / "age").unlink()
+            os.environ["PATH"] = str(self.bin)
+            self.refused("age-path")
+        self.assertFalse(reads)
 
     def test_preexisting_outputs(self):
         self.tag()
@@ -250,6 +263,33 @@ class SealTests(unittest.TestCase):
         self.pdf.write_bytes(b"wrong")
         self.refused("source-hash")
         cli.extract.assert_not_called()
+
+    def test_wrong_pin_before_inputs(self):
+        self.pin.write_text("PyMuPDF==0\n")
+        self.git("add", "src")
+        self.commit()
+        self.tag()
+        with patch.object(Path, "read_bytes", side_effect=AssertionError) as read:
+            self.refused("pymupdf-pin")
+            read.assert_not_called()
+        # Satisfy the independent tag checks without touching the synthetic inputs.
+        meta = dict(seal.check_tag(self.root), **seal.check_environment())
+        self.paths[2].write_text(json.dumps(meta))
+        self.mismatch("pymupdf-pin")
+        cli.extract.assert_not_called()
+
+    def test_verification_checkout(self):
+        self.tag()
+        self.invoke()
+        self.git("checkout", "-qb", "side")
+        self.mismatch("main-branch")
+        self.git("checkout", "-q", "main")
+        self.ignore.write_text(self.ignore.read_text() + "changed\n")
+        self.mismatch("tracked-tree")
+        (self.root / "src/extract/normalize.py").write_text("changed")
+        self.git("add", ".gitignore", "src")
+        self.commit()
+        self.mismatch("source-diff")
 
     def test_input_symlinks(self):
         self.tag()
@@ -333,6 +373,12 @@ class SealTests(unittest.TestCase):
                 path.write_bytes(b"{}" if path == self.paths[2] else pending.read_bytes())
             link.side_effect = corrupt
             self.refused("manifest-readback")
+
+    def test_no_overwrite_during_publication(self):
+        self.paths[0].write_bytes(b"created by concurrent writer")
+        with self.assertRaises(FileExistsError):
+            seal.publish(self.paths, seal.HEADER + b"fake", {"csv_sha256": "a"*64})
+        self.assertEqual(self.paths[0].read_bytes(), b"created by concurrent writer")
 
     def test_removal_guards(self):
         with self.assertRaisesRegex(CheckError, "legacy-changed"):
