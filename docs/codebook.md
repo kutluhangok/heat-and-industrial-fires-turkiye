@@ -144,3 +144,34 @@ Blank typed counts represent null. Empty text remains empty text. Include
 a header and the final CRLF. Compute SHA-256 over these plaintext bytes
 in memory. Record every run in [the log](analysis_log.md) and append new
 observations to [the disclosure](DISCLOSURE.md).
+
+### Known limitations of the frozen casualty grammar (ek1-v1.0)
+- [P] The negation lookahead covers yaral…, kaybet and yitir but not the öl(ü|dü|üm)
+  stem. "1 işçi öldürülmedi" yields deaths 1 with status parsed.
+- [P] Remaining false positives carry status partial ("2 kişi ölümle burun buruna" →
+  deaths 2). False negatives are unparsed ("1 işçi ölmüş", "ölümcül: 1").
+  Sub-counts in parentheses are excluded and flagged partial.
+- [R] Frozen fields are never edited. Corrections live in a separate adjudication overlay.
+
+### Durability of the seal
+- [P] seal.py calls os.fsync on the three artifacts and on data/sealed before removing
+  the legacy plaintext. [U] On macOS, fsync does not force the drive cache to stable
+  storage; F_FULLFSYNC does. Recovery after power loss relies on rebuilding from
+  kmo2025.pdf and the tag (data/sealed/README.md).
+
+### Casualty adjudication rules for 2025 (fixed before any cell is viewed) [R]
+- Scope: cells whose frozen status is partial or unparsed (5 and 3 in 2025).
+- Count only explicit numbers tied to a death, injury or affected label. Number words count.
+- When a cell gives a total and a breakdown, use the total. Sub-counts are not added.
+- A negated statement gives 0 for that category. An unclear cell stays null with reason
+  "ambiguous".
+- Reason codes: grammar-miss, sub-count, negation, number-word, ambiguous, other.
+- The author alone reads only the casualty cell at each listed page and row. No assistant
+  sees cell text.
+- Decisions are stored locally in the gitignored
+  data/processed/casualty_adjudication_2025.csv, with columns report_year, page,
+  row_index, source_sha256, deaths_adj, injured_adj, affected_adj, reason. No cell text.
+  Commit only its SHA-256.
+- The primary outcome does not use casualties. Secondary casualty outcomes use frozen
+  fields plus the overlay; a sensitivity analysis uses frozen fields only.
+- Any listing tool lives outside src/ so that --verify-2025 keeps matching.

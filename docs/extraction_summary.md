@@ -57,9 +57,10 @@ before replacing any file.
 
 ### Annual casualty reconciliation
 
-[P] Source references are one-based PDF pages in the KMO annual reports
-identified in the [run log](analysis_log.md). Differences are table minus
-text. The published narrative and the appendix are preserved separately.
+[P] The 2018–2022 references are one-based KMO report pages. The 2025 row
+uses the [published report](https://kmo.org.tr/uploads/editor/2026-06-17-13-10-39-933169.pdf)
+and the [Stage C seal](analysis_log.md#stage-c-seal--2026-12-22).
+Differences are table minus text. The narrative and appendix are preserved separately.
 
 | Year | Text pages | Text deaths | Table deaths | Difference | Text injured | Table injured | Difference |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -68,8 +69,11 @@ text. The published narrative and the appendix are preserved separately.
 | 2020 | 4, 7, 17 | 29 | 29 | 0 | 239 | 239 | 0 |
 | 2021 | 4, 7, 18 | 8 | 18 | +10 | 103 | 114 | +11 |
 | 2022 | 4 | 22 | 22 | 0 | 139 | 139 | 0 |
+| 2025 | published report | 20 | 20 | 0 | 173 | 180 | +7 |
 
-- [P] All 251 non-placeholder casualty cells parsed completely. The
+[U] The 2025 difference is unresolved. See [DISCLOSURE, 2026-12-22](DISCLOSURE.md#2026-12-22--stage-c-seal-of-the-2025-extraction).
+
+- [P] In 2018–2022 all 251 non-placeholder casualty cells parsed completely. The
   remaining 2,200 cells were empty or dashes and carry unparsed status.
   The revised grammar includes the four injuries at 2020 PDF p. 32,
   row 10. No value was adjusted to match a narrative total.
@@ -77,9 +81,6 @@ text. The published narrative and the appendix are preserved separately.
   every raw field. Both retain their own provenance. [U] Whether they
   describe a single incident is unresolved.
 - [U] The reasons for the 2018 and 2021 differences remain unknown.
-  Revised 2025 totals await the tagged run. Only the published 20 deaths
-  and 173 injuries in the [2025 KMO report](https://kmo.org.tr/uploads/editor/2026-06-17-13-10-39-933169.pdf)
-  will be used for that comparison.
 
 ### Private cell comparison, aggregate summary
 
@@ -136,5 +137,5 @@ comparison settings. Its exact comparison procedure was unavailable.
 - [U] Whether each line-end hyphen was a word break, the equivalence of
   differently named columns, actual occurrence dates, reporting channels,
   duplicate status, location accuracy and completeness of reporting.
-- [U] The tagged validation extraction, real encryption and removal of the
-  initial 2025 plaintext are pending. See the [disclosure](DISCLOSURE.md).
+- [U] The five partial and three unparsed 2025 casualty cells await
+  [author adjudication](codebook.md#casualty-adjudication-rules-for-2025-fixed-before-any-cell-is-viewed-r).
