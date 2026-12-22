@@ -183,3 +183,24 @@ No key material is included here.
   column, so these were the only withheld fields, and 363 + 35 = 398.
 - [P] The repository was renamed to heat-and-industrial-fires-turkiye on 2026-12-22.
   `main` and tag ek1-v1.0 were pushed before the rename (main b5f7b4d); the old URL redirects.
+
+## 2026-12-23 • Stage E1–E2: casualty adjudication listing
+- [P] tools/casualty_review.py (commit 2f6e970) re-extracted 2025 in memory from the
+  tagged source. Before producing any output it checked:
+  - a clean main and an empty src/ diff against ek1-v1.0;
+  - tag/manifest consistency, the pinned runtime and the PDF hash;
+  - the sealed CSV digest a87661c8… after re-extraction.
+  It prints only aggregates or page/row/status references, never cell text.
+- [P] `--count` (run once, exit 0) displayed:
+  - statuses 94 parsed, 5 partial, 3 unparsed, 653 placeholder (equal to the seal);
+  - 8 partial+unparsed cells;
+  - 0 parsed cells flagged by the 2026-12-23 word-form rule.
+- [P] With no flagged parsed cell, adjudication covers the 8 partial or unparsed cells.
+  [U] The +7 injury difference does not come from unlisted or negated label forms in
+  parsed cells. It remains unresolved.
+- [P] `--list` showed the page, row and status of the 8 cells to the assistant.
+  `--template` wrote the local, gitignored overlay template (mode 600, references only,
+  SHA-256 678e20b3550bfb96d3cd6ce9f34d860df32b30f4c988babedbcb55169ff54143). No cell text was displayed.
+- [P] A seventh independent review (2026-12-23) was read-only: code, tests and synthetic
+  mutations; no 2025 input was opened. Verdict PASS. Four untested guards are backed up
+  by other checks.

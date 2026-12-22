@@ -314,3 +314,13 @@ follow the order parsed, partial, unparsed, placeholder.
 |---|---|---|---|---|---|
 | 2026-12-22 | Push `main` and `ek1-v1.0` | b5f7b4d | main b5f7b4d, annotated tag ek1-v1.0 at 61c648e | [P] Both refs were pushed before the rename to `heat-and-industrial-fires-turkiye`. The old URL redirects. | administrative |
 | 2026-12-23 (logged) | Sixth independent review | b5f7b4d | Stage D commits 18fb1ca, 2549363 and b5f7b4d | Reviewed the Stage D commits without opening any 2025 input. | read-only |
+
+## Stage E • 2026-12-23
+
+| Date | Operation | Base | Inputs | Outcome | Status |
+|---|---|---|---|---|---|
+| 2026-12-23 | `python -B -m unittest discover -s tests` | 2f6e970 | synthetic | 51 passed | synthetic |
+| 2026-12-23 | `python -B tools/casualty_review.py --count` | 2f6e970 (src = ek1-v1.0) | kmo2025.pdf in memory; sealed digest a87661c8… | 94/5/3/653; partial+unparsed 8; flagged parsed 0 | adjudication, aggregate |
+| 2026-12-23 | seventh independent review | 2f6e970 | code, tests, 17 synthetic mutations | PASS; 10 caught, 3 equivalent, 4 backed-up gaps; no 2025 input | read-only |
+| 2026-12-23 | `python -B tools/casualty_review.py --list` | 2f6e970 | kmo2025.pdf in memory | 8 references (page/row/status only) | adjudication, references |
+| 2026-12-23 | `python -B tools/casualty_review.py --template` | 2f6e970 | kmo2025.pdf in memory | 8 rows, mode 600, SHA-256 678e20b3550bfb96d3cd6ce9f34d860df32b30f4c988babedbcb55169ff54143 | adjudication, references |
