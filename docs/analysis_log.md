@@ -9,3 +9,125 @@ One entry per run. Columns: date, script, git commit, data, purpose, status.
 | 2026-12-18 | `prototype/summarize.py` on stored `results/sims*.jsonl` | untracked | synthetic Monte Carlo output (not re-simulated) | Re-summarise stored output; every row of protocol E.4.2 matches | exploratory, synthetic |
 
 No run so far touches real incident data joined to real weather.
+
+## 2026-12-20 • Ek-1 extraction
+
+[P] Input keys below identify the local KMO annual reports by SHA-256. Each year
+in the run table refers to its digest here. “Six” means 2018–2022 and 2025.
+The inline probes ran under Python 3.10.14 with PyMuPDF 1.27.2.3. All runs in
+this section are exploratory engineering checks. No model was fitted.
+
+| Year | SHA-256 of `data/raw/kmoYYYY.pdf` |
+|---|---|
+| 2018 | `ea40ae980c6db1346d231669c62c070fed395d9b1ba894ff2a11466aa3e74d67` |
+| 2019 | `390b78017ccde23b000230eb3599afa2000dc60964fc7441a92a666ad67fe003` |
+| 2020 | `aeb54bc6450f50a8089d6f9595228a7ea99839da534e321cac9af56f1e786d71` |
+| 2021 | `bdceef1bf9525d9155454e11809c60f9a2cf0a64a5adbcf6547f11c66c60bb80` |
+| 2022 | `bad696e169ae70377e68c6671c7fb0ff8c6e780ab927e523751f231f9b0a9a25` |
+| 2025 | `bb9e36d192fe6e56fa6d33419af43f6c7b0840a74caee7d42956454bb7d59a6d` |
+
+| Date | Script | Base commit | Input keys | Purpose and outcome [P] | Status |
+|---|---|---|---|---|---|
+| 2026-12-20 | `shasum -a 256` | 65bab21 | Six | Fingerprint the input PDFs | exploratory |
+| 2026-12-20 | inline Python 01 | 65bab21 | Six | Locate appendix boundaries using Ek-1 searches and drawing counts | exploratory |
+| 2026-12-20 | inline Python 02 | 65bab21 | Six | Sample grid dimensions, header text and keyword hit counts at candidate boundaries | exploratory |
+| 2026-12-20 | inline Python 03 | 65bab21 | Six | Count grids and rows, compare headers and widths. Check date shapes and type labels for 2018–2022 only | exploratory |
+| 2026-12-20 | inline Python 04 | 65bab21 | 2020, 2021 | Inspect missing cell geometry on candidate pages 29 and 31 respectively. Only the latter had an extra band | exploratory |
+| 2026-12-20 | inline Python 05 | 65bab21 | 2020, 2021 | Check bottom bands on pages 30 and 31 respectively using word positions and type-column counts | exploratory |
+| 2026-12-20 | inline Python 06 | 65bab21 | 2020–2022, 2025 | Confirm headers. Test excluding a crossing rule on the two affected pages | exploratory |
+| 2026-12-20 | inline Python 07 | 65bab21 | 2018–2022 | Check date validity, report year, count-only casualty formats and missing or replacement characters | exploratory |
+| 2026-12-20 | inline Python 08 | 65bab21 | 2025 | Render only the page 15 header in memory to check the blank eighth heading and spelling of column 13 | exploratory |
+| 2026-12-20 | inline Python 09 calling `src.extract.layout.page_rows` | 65bab21 + working tree | Six | Check header signatures, cell presence and independent event-column word counts on every page | exploratory |
+| 2026-12-20 | inline Python 10 | 65bab21 | 2025 | Diagnose probe 09, which stopped at the second body row on each 2025 page. Check the empty, vertically merged gutter on pages 15, 16 and 36 | exploratory |
+| 2026-12-20 | `python -m src.extract` | 65bab21 + working tree E1 | Six | Extract local JSONL, verify event-column counts, page coverage, provenance uniqueness and lossless serialization. All six totals matched | exploratory |
+| 2026-12-20 | `python -m unittest discover -s tests -v` | 65bab21 + working tree E1 | Synthetic fixtures T1 | Six tests passed, including privacy, date precision, year restrictions and grid guards | exploratory |
+| 2026-12-20 | `wc -l` | 65bab21 + working tree E1 | Outputs O1 | Recount saved lines by year | exploratory |
+| 2026-12-20 | inline Python 11 | 65bab21 + working tree E1 | Six and outputs O1 | Reopen JSONL and check counts, page sets, consecutive indices, method and input digest. For 2018–2022 also check date and type flags, withheld fields and ASCII encoding | exploratory |
+
+[P] E1 is SHA-256 `a25cb8536969217d4b16f0ba8bcd33b0c2eee74edc9f42f6dcc3cece2ddd58f4`
+of the concatenated extractor Python files in order `__init__.py`, `__main__.py`,
+`layout.py`, `normalize.py`. T1 is SHA-256
+`0583542194c89fcea28be69d1ec0d005ce7502c5f8397615e51d8b6e9ade3ee0`
+of `tests/test_extract.py`, including its inline synthetic data.
+
+[P] O1 identifies the six private outputs from E1.
+
+| Year | SHA-256 of `data/processed/ek1_YYYY.jsonl` |
+|---|---|
+| 2018 | `6eb85c6061de624bd197126511c6ba929c349c55bc21db7af5343b7f67878cf4` |
+| 2019 | `27059ea5b8995cc347319786ca89dd23efef42d629876793f7142ba9bbdf918e` |
+| 2020 | `fea55001a754231acfed7c6d2d0b146f2e85cea43102f73de436d519ef73491c` |
+| 2021 | `e7690b79da8d2f30a6d9c88e1a473a4ea3a61d8b9d424fc4d0d6becf4078079a` |
+| 2022 | `561b3bbee4a2877256b5403b1b04cd28e1b2bdc81c4864443e634c8db51ab866` |
+| 2025 | `30838ae7dfdf29088679ebee37df46de2fe07550f3d6ae365ba621dc60802c17` |
+
+## Independent review on 2026-12-20, recorded 2026-12-21
+
+[U] Reviewer-supplied history. The base revision and input keys refer to the
+E1 working tree and the six PDF and O1 hashes listed above. The reviewer did
+not supply separate script, scratch-copy or environment hashes. No rerun of
+the review on 2025 was made to fill those gaps.
+
+| Date | Script or operation | Base | Input keys | Purpose and scope | Status |
+|---|---|---|---|---|---|
+| 2026-12-20 | Reviewer, in-memory re-extraction | 65bab21 + E1 | Six and O1 | Byte comparison with saved JSONL | exploratory, read-only |
+| 2026-12-20 | Reviewer, pdfplumber | 65bab21 + E1 | Six | Compare 37,866 table cells with PyMuPDF, zero differences reported | exploratory, read-only |
+| 2026-12-20 | Reviewer, mutation tests | 65bab21 + E1 | Scratch copy of E1 and T1 | Nine of twelve deliberate faults reportedly survived | exploratory, synthetic |
+| 2026-12-20 | Reviewer, aggregate diagnostics | 65bab21 + E1 | Six and O1 | 2025 restricted to counts of cell mismatches, event types, withheld cells, casualty totals, whitelisted word frequencies in withheld casualty cells and line-break hyphens. No individual rows, dates, locations or names displayed | exploratory, read-only |
+
+## 2026-12-21 • Local extraction revision
+
+[P] Five denotes the 2018–2022 PDF hashes above. O1-five denotes the
+corresponding E1 JSONL hashes. All checks below are exploratory engineering
+checks. No real 2025 extract was read or generated in this revision.
+
+| Date | Script | Base | Input keys | Purpose and outcome | Status |
+|---|---|---|---|---|---|
+| 2026-12-21 | `shasum -a 256` | 65bab21 + E1 | Five, O1-five and T1 | Verify baselines before editing | exploratory |
+| 2026-12-21 | inline Python 12 | 65bab21 + E1 | Five | Check annual text totals with restricted numeric phrases on pages before Ek-1 | exploratory |
+| 2026-12-21 | inline Python 13 | 65bab21 + E1 | O1-five | Count location wrap patterns and previously suppressed fields without displaying values | exploratory |
+| 2026-12-21 | inline Python 14 | 65bab21 + draft `2a11257326751884a73bc46dd4127e4ead369e140af4b7af086b8b536d2be288` | Five and O1-five | In-memory validation, text comparisons, province-token checks, cell changes and the two 2020 source checks | exploratory |
+| 2026-12-21 | `python -m unittest discover -s tests -v` | 65bab21 + E2 | T2a | All 15 synthetic tests passed, including PDF geometry and mock sealing | exploratory, synthetic |
+| 2026-12-21 | `python -m src.extract --diff` | 65bab21 + E2 | Five and O1-five | Validate five years before replacement. Save O2 and the private field-level difference file D2 | exploratory |
+| 2026-12-21 | inline Python 15, mutation harness | 65bab21 + E2 | T2a | Scratch baseline passed. Of 16 separate faults, bypassing the count check alone went undetected | exploratory, synthetic |
+| 2026-12-21 | inline Python 16 | 65bab21 + E2 | O2 and D2 | Check saved fields, modes and hashes. Reverse all changes in memory and verify all five original O1 hashes | exploratory |
+| 2026-12-21 | `python -m unittest discover -s tests` | 65bab21 + E2 | T2b | Add excess rows with valid consecutive indices to isolate the count check. All 15 tests passed | exploratory, synthetic |
+| 2026-12-21 | inline Python 17, mutation harness | 65bab21 + E2 | T2b | Clean baseline passed. All 16 separate changes caused failures or errors in the scratch suite | exploratory, synthetic |
+
+[P] E2 is SHA-256 `4a6602d6f898ba087677761efbf7b79c4ff1b8c4d1158cfda0473c393357bb2c`
+of the E1 file order followed by `seal.py`. The preceding draft used the E1
+order alone. Test fixture hashes for `tests/test_extract.py` were
+`2fabad6506bd2007d116b2e8769dd34998bc7f59a93be2afb32ae818b2ff0826`
+(T2a) and `c0e30764d39328261df4907eb31ed83da9d7c17ad811be0eb9bf8a3c3449203d`
+(T2b). The two scratch runs each executed the unmodified suite and one
+suite per change, in this order.
+
+| Case | Deliberate change | T2a | T2b |
+|---|---|---|---|
+| 1 | Move first 2018 page | detected | detected |
+| 2 | Rename mechanism | detected | detected |
+| 3 | Pass unfiltered paths | detected | detected |
+| 4 | Omit footer multiplicity guard | detected | detected |
+| 5 | Omit missing-cell guard | detected | detected |
+| 6 | Omit table-count guard | detected | detected |
+| 7 | Allow duplicate indices | detected | detected |
+| 8 | Skip page coverage | detected | detected |
+| 9 | Skip JSONL round-trip | detected | detected |
+| 10 | Accept unknown event types | detected | detected |
+| 11 | Skip annual row count | missed | detected |
+| 12 | Skip date-year check | detected | detected |
+| 13 | Use incorrect Turkish I mapping | detected | detected |
+| 14 | Disable line-wrap repair | detected | detected |
+| 15 | Remove kişi from casualty grammar | detected | detected |
+| 16 | Add validation year to defaults | detected | detected |
+
+[P] O2 and D2 refer to the following local files under `data/processed/`.
+
+| File | SHA-256 |
+|---|---|
+| `ek1_2018.jsonl` | `39a3cf2f656c26439713ba2f26dc3033b252fbf2d5600f61f9f6d31c2bf6d9e4` |
+| `ek1_2019.jsonl` | `aa8a0cad484946817dc493937102c30d715f9e5286e9d69c46e37ce18ceb9b44` |
+| `ek1_2020.jsonl` | `63af934a950ca855d2ed35fb72f16038d39d10a9557f36ac402fae2f2d575ced` |
+| `ek1_2021.jsonl` | `a149959a3fb170da77aa3dd72a786b6f0180f51ad6f7e29b042af9b9dfd51cfa` |
+| `ek1_2022.jsonl` | `ad8c9a42520c2cfbce1268486dff99087401edf3017befd6df56a55625dd402e` |
+| `ek1_diff_2018_2022.jsonl` | `df8e20615bd8ecf996f1e38f1e5fa6a0c0c2928cfbe75dc1e1f3857046792f27` |
