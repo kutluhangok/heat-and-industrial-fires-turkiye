@@ -15,6 +15,8 @@ check the statistical design, and the disclosure log. It does **not** contain an
 | `docs/protocol.md` | Study protocol (draft). Not a registered pre-analysis plan until a registration link appears in `docs/DISCLOSURE.md` |
 | `docs/DISCLOSURE.md` | Append-only log of what the author had seen before the analysis was locked |
 | `docs/analysis_log.md` | Log of every code run (date, script, purpose, exploratory or confirmatory) |
+| `src/` | Local Ek-1 extraction, normalization and validation |
+| `tests/` | Synthetic extraction tests, including an in-memory PDF fixture |
 | `prototype/` | Synthetic-data simulation and model-equivalence checks (Python, plus one R script) |
 | `prototype/results/` | Stored Monte Carlo output and the summary tables quoted in the protocol |
 
@@ -55,8 +57,18 @@ All numbers below come from synthetic data and say how the *method* behaves, not
 ## Data
 
 The KMO reports are not redistributed here: they carry no reuse statement and no written permission to
-redistribute them or derived incident-level data has been obtained. The scripts that will build the registry are not included yet. Raw files stay in a
-local, git-ignored `data/` folder.
+redistribute them or derived incident-level data has been obtained.
+
+For the README and extraction documentation, **[P]** means verified by running
+project code or a logged check, including `src/`, `tests/` and `prototype/`.
+The protocol's narrower definition remains local to that draft.
+
+[P] The [local Ek-1 extractor](src/extract/) processes 2018–2022 by default.
+The 2025 validation requires a separate, explicitly requested run on a tagged commit.
+Source PDFs, local rows and cell differences stay in the git-ignored
+`data/raw/` and `data/processed/` directories. These files can contain names.
+See the [codebook and run instructions](docs/codebook.md) and
+[aggregate extraction checks](docs/extraction_summary.md).
 
 ## Reproduce the simulation checks
 
@@ -82,6 +94,10 @@ an adversarial review by a second AI system. The author is responsible for the c
 ## Licence and citation
 
 Code: MIT (`LICENSE`). Documents and results tables: CC BY 4.0 (`LICENSE-docs.md`).
+[V] The extractor dependency [PyMuPDF](https://github.com/pymupdf/PyMuPDF#licensing)
+has separate AGPLv3 and commercial licensing options.
+[U] The independent reviewer reported that pdfplumber reproduced all 37,866
+source cells. That comparison is recorded in the [run log](docs/analysis_log.md).
 Citation metadata: `CITATION.cff`.
 
 ## Author

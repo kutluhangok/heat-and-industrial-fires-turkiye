@@ -1,0 +1,113 @@
+# Ek-1 extraction checks
+
+[P] The initial run on 2026-12-20 yielded **3,206 table rows on 102 PDF pages**.
+These are transcription checks for the full appendices, including both reported
+event types. No seasonal, geographic or outcome filter was applied.
+
+| KMO annual report | PDF pages, inclusive | Pages | Initial grid rows | Expected [U] | Saved [P] | Saved − expected | Initial method [P] |
+|---|---|---:|---:|---:|---:|---:|---|
+| 2018 | 13–18 | 6 | 436 | 436 | 436 | 0 | Standard |
+| 2019 | 19–31 | 13 | 541 | 541 | 541 | 0 | Standard |
+| 2020 | 20–38 | 19 | 494 | 493 | 493 | 0 | Standard except p. 30 |
+| 2021 | 21–39 | 19 | 395 | 394 | 394 | 0 | Standard except p. 31 |
+| 2022 | 22–44 | 23 | 587 | 587 | 587 | 0 | Standard |
+| 2025 | 15–36 | 22 | 755 | 755 | 755 | 0 | Standard |
+
+[P] The primary sources are the Ek-1 tables on the pages above, identified by
+[local PDF hashes](analysis_log.md#2026-12-20--ek-1-extraction). [U] The expected
+counts came from the project brief. Their independent derivation was not audited.
+See also the [KMO 2025 annual report](https://kmo.org.tr/uploads/editor/2026-06-17-13-10-39-933169.pdf)
+listed in [protocol §J](protocol.md#j-official-source-table).
+
+## Why two initial counts differed
+
+[P] Standard extraction uses PyMuPDF 1.27.2.3 `find_tables` on the page drawings.
+An identical horizontal stroke from (36.00, 559.36) to (383.53, 559.36) PDF points
+crosses the last record on two pages. The initial extractor excluded just that stroke
+on those pages before reading cells. It preserved the lower borders and tagged
+each affected page with a separate extraction method.
+
+- [P] **2020, p. 30.** The stroke created a 29th band containing the second
+  lines of two cells from the preceding record, with no date or event label.
+  Reading the corrected grid preserved both lines in each cell. The event
+  column contained 28 words and the corrected grid contained 28 records.
+- [P] **2021, p. 31.** The stroke created a 23rd band with empty interior
+  cells and spanning outer cells. There were 22 event words and 22 records
+  after removing the stroke from the drawing input.
+- [P] **2018, 2019, 2022 and 2025.** The initial and saved counts agreed.
+  The 2025 blank vertical gutter affected column handling only.
+
+[P] Every page passed the header check and a separate count of words inside
+the event-type column using text positions. Each saved row had a unique
+year, PDF page and row index. The extractor checked the JSONL round-trip.
+The initial version compared expected totals after writing. No truncation, padding or
+deduplication was used.
+
+## Revision on 2026-12-21 • 2018–2022 only
+
+[P] The revised run saved **2,451 rows across 80 pages**. All five row
+counts remained unchanged. The footer stroke occurs exactly once on each of
+the 51 pages from 2019 through 2021. Removing it across that layout preserved
+all previously retained source strings. The new batch checks all counts
+before replacing any file.
+
+### Annual casualty reconciliation
+
+[P] Source references are one-based PDF pages in the KMO annual reports
+identified in the [run log](analysis_log.md). Differences are table minus
+text. The published narrative and the appendix are preserved separately.
+
+| Year | Text pages | Text deaths | Table deaths | Difference | Text injured | Table injured | Difference |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 2018 | 4, 6, 10 | 25 | 25 | 0 | 72 | 76 | +4 |
+| 2019 | 3, 6, 16 | 30 | 30 | 0 | 134 | 134 | 0 |
+| 2020 | 4, 7, 17 | 29 | 29 | 0 | 239 | 239 | 0 |
+| 2021 | 4, 7, 18 | 8 | 18 | +10 | 103 | 114 | +11 |
+| 2022 | 4 | 22 | 22 | 0 | 139 | 139 | 0 |
+
+- [P] All 251 non-placeholder casualty cells parsed completely. The
+  remaining 2,200 cells were empty or dashes and carry unparsed status.
+  The revised grammar includes the four injuries at 2020 PDF p. 32,
+  row 10. No value was adjusted to match a narrative total.
+- [P] **Source anomaly.** On 2020 PDF p. 32, rows 24 and 25 match across
+  every raw field. Both retain their own provenance. [U] Whether they
+  describe a single incident is unresolved.
+- [U] The reasons for the 2018 and 2021 differences remain unknown.
+  Revised 2025 totals await the tagged run. Only the published 20 deaths
+  and 173 injuries in the [2025 KMO report](https://kmo.org.tr/uploads/editor/2026-06-17-13-10-39-933169.pdf)
+  will be used for that comparison.
+
+### Private cell comparison, aggregate summary
+
+[P] The revised files contain **28,051 source cells**. The comparison
+restored 824 previously suppressed raw strings and changed **zero** previously
+retained raw strings. The normalized and ASCII change columns below exclude
+the newly restored strings. ASCII changes include dash placeholders.
+
+| Year | Restored company | Restored other | Restored casualty | Changed normalized | Changed ASCII | Province token before → after |
+|---|---:|---:|---:|---:|---:|---|
+| 2018 | 101 | 0 | 0 | 4 | 984 | 435 → 435 / 436 |
+| 2019 | 123 | 0 | 0 | 61 | 2,479 | 541 → 541 / 541 |
+| 2020 | 96 | 0 | 1 | 371 | 2,879 | 467 → 493 / 493 |
+| 2021 | 140 | 68 | 0 | 646 | 2,862 | 377 → 394 / 394 |
+| 2022 | 216 | 79 | 0 | 1 | 3,251 | 586 → 586 / 587 |
+
+[P] The token check searched the ASCII version of the combined province
+and district field for any whole alphabetic token in a working list of
+81 province names. It assigned no location. [U] A token match does not
+establish geographic accuracy. One row each in 2018 and 2022 lacked a match.
+
+[P] The private comparison contains 39,447 field changes including derived
+columns and metadata. Reversing them in memory reproduced each of the five
+original file digests. No validation-year row was included.
+
+## What remains unverified
+
+- [U] Cell accuracy against printed originals. The reviewer's independent
+  pdfplumber comparison used the same underlying PDFs. No manual double
+  entry was performed here.
+- [U] Whether each line-end hyphen was a word break, the equivalence of
+  differently named columns, actual occurrence dates, reporting channels,
+  duplicate status, location accuracy and completeness of reporting.
+- [U] The tagged validation extraction, real encryption and removal of the
+  initial 2025 plaintext are pending. See the [disclosure](DISCLOSURE.md).
