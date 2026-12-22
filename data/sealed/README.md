@@ -56,7 +56,9 @@ Do not adjust the records to match totals.
 Check the manifest against the reviewed commit and tag, Python, PyMuPDF
 and age versions, input and recipient hashes, 755 rows and the
 [canonical CSV v1 specification](../../docs/codebook.md). The program
-rereads all three files before removing the original plaintext JSONL.
+rereads all three files and calls fsync on each file and then on their
+directory before removing the original plaintext JSONL. Check the absolute
+age and Git paths and the SHA-256 of the age executable in the manifest.
 Record the outcome before committing the digest and manifest.
 
 Use `python -B -m src.extract --verify-2025` for an authorized in-memory
@@ -74,6 +76,8 @@ ciphertext nor private keys. The -B option disables bytecode writes.
 
 | Condition | Author action |
 |---|---|
+| A crash leaves an ignored `tmp*` directory in `data/sealed/` | The staging directory contains only ciphertext, digest or manifest copies. Log the incident and check the final artifacts. The author may then delete the leftover directory. |
+| `artifact-sync` fails | Leave the legacy JSONL and all three outputs in place. Log the event and investigate storage durability before author-led recovery. |
 | Failure before payload encryption | Expect no artifacts. Record the incident in DISCLOSURE, fix the cause, obtain review and use a new tag. |
 | A 2025 cell fails validation | Stop. Only the author inspects the indicated page and row. Log the check and reference without copying cell text. Any rule change requires independent review and a new tag. |
 | Crash after writing ciphertext or another partial output | A rerun refuses existing artifacts. Log the event and verify that the legacy file is intact. Only the author may delete the partial artifacts and retry from the same unchanged tag. |

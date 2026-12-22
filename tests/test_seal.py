@@ -341,6 +341,38 @@ class SealTests(unittest.TestCase):
             with self.assertRaisesRegex(CheckError, "legacy-removal"):
                 seal.remove_legacy(self.old, self.legacy)
 
+    def test_fsync_order(self):
+        self.tag()
+        calls = []
+        fsync, unlink, readback = os.fsync, Path.unlink, seal.readback
+
+        def record_sync(fd):
+            stat = os.fstat(fd)
+            for path in (*self.paths, self.paths[0].parent):
+                if path.exists() and os.path.samestat(stat, path.stat()):
+                    calls.append(path.name)
+            fsync(fd)
+
+        def record_unlink(path, *args, **kwargs):
+            if path == self.old:
+                calls.append("unlink")
+            return unlink(path, *args, **kwargs)
+
+        def record_readback(*args):
+            readback(*args)
+            calls.append("readback")
+
+        with patch.object(os, "fsync", record_sync), patch.object(Path, "unlink", record_unlink), \
+                patch.object(seal, "readback", record_readback):
+            self.invoke()
+        self.assertEqual(calls, ["readback", *(p.name for p in self.paths), "sealed", "unlink"])
+
+    def test_fsync_failure_preserves_legacy(self):
+        self.tag()
+        with patch.object(os, "fsync", side_effect=OSError("SENSITIVE")):
+            self.refused("artifact-sync")
+        self.assertEqual(self.old.read_bytes(), self.legacy)
+
     def test_manifest_and_read_only_verification(self):
         self.tag()
         output = self.invoke()
@@ -359,6 +391,8 @@ class SealTests(unittest.TestCase):
             unidata_version=unicodedata.unidata_version, mupdf_version=pymupdf.mupdf_version,
             system=platform.system(), machine=platform.machine(),
             os_release=platform.mac_ver()[0] or platform.release(),
+            age_path=str(self.bin / "age"), git_path=str(self.bin / "git"),
+            age_sha256=hashlib.sha256((self.bin / "age").read_bytes()).hexdigest(),
             age_version="vTEST", source_sha256=seal.sha(SOURCE), legacy_sha256=seal.sha(self.legacy),
             recipients_sha256=seal.sha(self.keys.read_bytes()), row_count=755,
             csv_sha256=seal.sha(payload), csv_format="canonical CSV v1", field_order=list(self.rows[0]),

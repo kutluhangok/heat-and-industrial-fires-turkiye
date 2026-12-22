@@ -4,6 +4,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 import platform
 import re
 import shutil
@@ -98,11 +99,16 @@ def preflight(root):
     # Check syntax first. age checks the actual recipients during the dry run.
     require(all(re.fullmatch(rb"age1[023456789acdefghjklmnpqrstuvwxyz]{58}", k)
                 for k in keys), "recipient-format")
-    require(shutil.which("age") is not None, "age-path")
+    executable = shutil.which("age")
+    require(executable is not None, "age-path")
+    age_path = Path(executable).absolute()
+    git_path = Path(shutil.which("git")).absolute()
     version = subprocess.run(["age", "--version"], cwd=root, capture_output=True)
     require(version.returncode == 0 and version.stdout.strip(), "age-version")
     encrypt(root, PREFLIGHT)
-    return {"age_version": version.stdout.decode().strip(), "recipients_sha256": sha(raw)}
+    return {"age_version": version.stdout.decode().strip(), "recipients_sha256": sha(raw),
+            "age_path": str(age_path), "age_sha256": sha(age_path.read_bytes()),
+            "git_path": str(git_path)}
 
 
 def check_version(root):
@@ -215,6 +221,18 @@ def publish(paths, encrypted, metadata):
     readback(paths, encrypted, checksum, metadata)
 
 
+def sync_artifacts(paths):
+    """Flush the three final files and their directory after readback."""
+    for path in paths:
+        with path.open("rb") as stream:
+            os.fsync(stream.fileno())
+    directory = os.open(paths[0].parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
 def remove_legacy(old, legacy):
     require(not old.is_symlink() and old.read_bytes() == legacy, "legacy-changed")
     old.unlink()
@@ -257,6 +275,8 @@ def seal(root, extract, validate, totals):
                 "recipients-changed")
     with checking("publication"):
         publish(paths, encrypted, metadata)
+    with checking("artifact-sync"):
+        sync_artifacts(paths)
     with checking("legacy-removal"):
         remove_legacy(old, legacy)
     print(f"2025 restored cells {restored}, changed retained cells 0")
