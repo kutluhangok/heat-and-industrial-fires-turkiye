@@ -40,6 +40,11 @@ tag such as `ek1-v1.1` for the next attempt.
 
 ## Stage C integrity procedure [R]
 
+Use Python 3.10 with Unicode database 13.0.0, PyMuPDF 1.27.2.3 and
+MuPDF 1.27.2. The seal checks these before input access. Verification
+requires the same four versions in the manifest. The Python patch level,
+operating system, release and architecture are diagnostic metadata only.
+
 After the custody proof, review, approval and tag, use
 `python -B -m src.extract --seal-2025` once. The preflight must succeed
 before reading either 2025 input. Check the pinned PyMuPDF version, exact

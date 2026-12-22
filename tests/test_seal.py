@@ -9,6 +9,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import unicodedata
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -352,6 +353,9 @@ class SealTests(unittest.TestCase):
         self.assertEqual(metadata, dict(
             tag=TAG, commit_sha=self.git("rev-parse", "HEAD"),
             python_version=platform.python_version(), pymupdf_version=pymupdf.__version__,
+            unidata_version=unicodedata.unidata_version, mupdf_version=pymupdf.mupdf_version,
+            system=platform.system(), machine=platform.machine(),
+            os_release=platform.mac_ver()[0] or platform.release(),
             age_version="vTEST", source_sha256=seal.sha(SOURCE), legacy_sha256=seal.sha(self.legacy),
             recipients_sha256=seal.sha(self.keys.read_bytes()), row_count=755,
             csv_sha256=seal.sha(payload), csv_format="canonical CSV v1", field_order=list(self.rows[0]),
@@ -370,6 +374,38 @@ class SealTests(unittest.TestCase):
         self.git("add", "src")
         self.commit()
         self.assertEqual(self.invoke("--verify-2025", 1), "MISMATCH\n")
+
+    def test_environment_before_inputs(self):
+        self.tag()
+        runtime_changes = [
+            (platform, "python_version", lambda: "3.11.1"),
+            (unicodedata, "unidata_version", "14.0.0"),
+            (pymupdf, "__version__", "0.0"),
+            (pymupdf, "mupdf_version", "0.0"),
+        ]
+        for obj, attr, value in runtime_changes:
+            with self.subTest(attr=attr), patch.object(obj, attr, value), \
+                    patch.object(Path, "read_bytes", side_effect=AssertionError) as read:
+                self.refused("environment")
+                read.assert_not_called()
+        self.invoke()
+        for obj, attr, value in runtime_changes:
+            with self.subTest(verify=attr), patch.object(obj, attr, value):
+                with self.assertRaisesRegex(CheckError, "^environment$"):
+                    seal.verify(self.root, cli.extract, cli.validate)
+
+    def test_environment_manifest(self):
+        self.tag()
+        self.invoke()
+        manifest = self.paths[2]
+        meta = json.loads(manifest.read_bytes())
+        for field in ("python_version", "unidata_version", "pymupdf_version", "mupdf_version"):
+            with self.subTest(field=field):
+                manifest.write_text(json.dumps({**meta, field: "0.0"}))
+                with self.assertRaisesRegex(CheckError, "^environment$"):
+                    seal.verify(self.root, cli.extract, cli.validate)
+        manifest.write_text(json.dumps({**meta, "python_version": "3.10.99"}))
+        self.assertEqual(self.invoke("--verify-2025"), "MATCH\n")
 
     def test_verification_guards(self):
         self.tag()

@@ -120,6 +120,16 @@ differences. PyMuPDF remains the extractor.
 
 ## Locked, exposure-blinded temporal validation
 
+[P] Canonical CSV v1 requires Python 3.10, Unicode database 13.0.0,
+PyMuPDF 1.27.2.3 and MuPDF 1.27.2. Verification compares these values
+with the manifest. Python patch version, OS name, OS release and machine
+architecture are recorded for diagnosis. They do not gate verification.
+
+[R] Treat native MuPDF warnings as structural diagnostics. Native writes
+to file descriptor 2 bypass Python's redirect_stderr. These warnings
+describe PDF structure and omit cell text. Do not copy raw diagnostics
+into public logs.
+
 [R] Follow the [author procedure](../data/sealed/README.md). The separate
 `--seal-2025` option accepts no keys on the command line. After author
 approval it uses the two committed public recipients. Only the CSV digest

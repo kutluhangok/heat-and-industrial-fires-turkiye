@@ -8,6 +8,7 @@ import platform
 import re
 import shutil
 import subprocess
+import unicodedata
 from collections import Counter
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -25,6 +26,7 @@ HEADER = b"age-encryption.org/v1\n"
 PREFLIGHT = b"KMO synthetic age preflight v1\n"
 RECIPIENTS = "data/sealed/recipients.txt"
 FORMAT = "canonical CSV v1"
+PINNED_RUNTIME = ("3.10", "13.0.0", "1.27.2.3", "1.27.2")
 FIELDS = [
     "report_year", "source_sha256", "page", "row_index", "extraction_method", "pymupdf_version",
     *(f"{key}_{suffix}" for key, _ in SCHEMAS[2025] if key != "gutter"
@@ -101,6 +103,24 @@ def preflight(root):
 def check_version(root):
     pin = (root / "src/extract/requirements.txt").read_text(encoding="utf-8").splitlines()
     require(pin == [f"PyMuPDF=={pymupdf.__version__}"], "pymupdf-pin")
+
+
+def runtime_signature(info):
+    return (".".join(info["python_version"].split(".")[:2]), info["unidata_version"],
+            info["pymupdf_version"], info["mupdf_version"])
+
+
+def check_environment(manifest=None):
+    """Pin the CSV-producing runtime. OS fields are recorded for diagnostics."""
+    info = dict(python_version=platform.python_version(),
+                unidata_version=unicodedata.unidata_version,
+                pymupdf_version=pymupdf.__version__, mupdf_version=pymupdf.mupdf_version,
+                system=platform.system(), machine=platform.machine(),
+                os_release=platform.mac_ver()[0] or platform.release())
+    require(runtime_signature(info) == PINNED_RUNTIME, "environment")
+    if manifest is not None:
+        require(runtime_signature(manifest) == runtime_signature(info), "environment")
+    return info
 
 
 def read_pdf(root):
@@ -197,8 +217,10 @@ def remove_legacy(old, legacy):
 
 
 def seal(root, extract, validate, totals):
+    with checking("environment"):
+        metadata = check_environment()
     with checking("git-state"):
-        metadata = check_tag(root)
+        metadata.update(check_tag(root))
     with checking("output-policy"):
         paths = artifact_paths(root)
         check_outputs(root, paths)
@@ -219,8 +241,7 @@ def seal(root, extract, validate, totals):
         restored = compare_legacy(legacy, rows)
     with checking("csv-round-trip"):
         payload = csv_bytes(rows)
-    metadata.update(python_version=platform.python_version(), pymupdf_version=pymupdf.__version__,
-                    source_sha256=sha(source), legacy_sha256=sha(legacy), row_count=len(rows),
+    metadata.update(source_sha256=sha(source), legacy_sha256=sha(legacy), row_count=len(rows),
                     csv_sha256=sha(payload), csv_format=FORMAT, field_order=FIELDS,
                     encoding="UTF-8", record_separator="CRLF", lists="JSON", null="blank")
     with checking("encryption"):
@@ -252,6 +273,8 @@ def verify(root, extract, validate):
     require(commit == metadata["commit_sha"], "tag-commit")
     git(root, "merge-base", "--is-ancestor", commit, "HEAD")
     git(root, "diff", "--quiet", commit, "--", "src/")
+    with checking("environment"):
+        check_environment(metadata)
     check_version(root)
     rows = validated_rows(read_pdf(root), extract, validate)
     checksum = sha(csv_bytes(rows))
