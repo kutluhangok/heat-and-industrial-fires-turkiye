@@ -31,6 +31,7 @@ class FieldTests(unittest.TestCase):
         self.assertEqual(row["event_type"], "fire")
         self.assertEqual(turkish("İIıi"), "iııi")
         self.assertEqual(fold("a–b—c-d−e"), "a b c d e")
+        self.assertEqual(turkish("12-\nK K-\n2 3-\n4"), "12- k k- 2 3- 4")
 
     def test_unredacted_and_wrap_flag(self):
         row = derive(dict(date="", event_type="Patlama", company="A-B",
@@ -67,11 +68,33 @@ class FieldTests(unittest.TestCase):
             ("-", None, None, None, "placeholder"),
             ("", None, None, None, "placeholder"),
             ("5 kişi", None, None, None, "unparsed"),
+            ("iki itfaiye eri ağır şekilde yaralandı", None, 2, None, "parsed"),
+            ("üç itfaiyeci hafif yaralıydı", None, 3, None, "parsed"),
+            ("bir çalışan hayatını yitirdi", 1, None, None, "parsed"),
+            ("Ölü: 1, Yaralı: beş", 1, 5, None, "parsed"),
+            ("on işçi ağır/hafif şekilde yaralandı", None, 10, None, "parsed"),
+            ("4 yaralı (1 ağır)", None, 4, None, "partial"),
+            ("4 (1 ağır) yaralı", None, 4, None, "partial"),
+            ("3 yaralı (1 ağır yaralı)", None, 3, None, "partial"),
+            ("6 ölüm, 2 kişi hayatını kaybetti", 8, None, None, "parsed"),
+            ("3 kişi öldü", 3, None, None, "parsed"),
+            ("a1 yaralı", None, None, None, "unparsed"),
+            ("birkaç yaralı", None, None, None, "unparsed"),
+            ("yedişer yaralı", None, None, None, "unparsed"),
+            ("xölü: 3", None, None, None, "unparsed"),
+            ("—", None, None, None, "placeholder"),
+            ("–", None, None, None, "placeholder"),
+            ("?", None, None, None, "placeholder"),
         ]:
             with self.subTest(value=value):
                 self.assertEqual(parse_casualties(value), dict(
                     deaths_n=deaths, injured_n=injuries, affected_n=affected,
                     casualty_parse_status=status))
+
+    def test_number_words(self):
+        words = "bir iki üç dört beş altı yedi sekiz dokuz on"
+        for n, word in enumerate(words.split(), 1):
+            self.assertEqual(parse_casualties(word + " yaralı")["injured_n"], n)
 
 
 class LayoutTests(unittest.TestCase):
@@ -227,6 +250,9 @@ class BatchTests(unittest.TestCase):
         change, = cli.read_jsonl(self.out / "ek1_diff_2018_2022.jsonl")
         self.assertEqual(change["field"], "company_raw")
         self.assertEqual(change["after"], "Test\nA")
+        with self.assertRaises(FileExistsError):
+            cli.save({2020: [record()]}, diff=True)
+        self.assertEqual(cli.read_jsonl(self.out / "ek1_diff_2018_2022.jsonl"), [change])
         with self.assertRaisesRegex(ValueError, "raw cell"):
             cli.diff_cells(2020, [record()], [dict(record(), date_raw="changed")])
         with self.assertRaises(ValueError):

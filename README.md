@@ -104,3 +104,12 @@ Citation metadata: `CITATION.cff`.
 ## Author
 
 Kutluhan Gök, Sabancı University (Industrial Engineering).
+
+## Extraction regression checks
+
+[R] With the [extractor dependencies](src/extract/requirements.txt) installed,
+run `python -B -m unittest discover -s tests` and
+`python -B tests/mutations.py` from the repository root. These checks use
+temporary repositories, synthetic fixtures and a fake age executable.
+The mutation harness runs a clean suite, then alters a disposable copy
+one guard at a time and reports the names of surviving changes.

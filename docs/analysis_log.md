@@ -162,3 +162,33 @@ and Git status were administrative. The data and test runs follow.
 filename order, respectively
 `2954e02d284d5822322ba6eb67a519922445051f425a90d24c0b0b655b27279a`
 and `b8f275910dc25f442f70bd91113539e691c0d807421113d9dffd59a4685372e9`.
+
+### Stage B synthetic tests • 2026-12-22
+
+[P] The tests use disposable Git repositories, synthetic inputs and a fake
+age program on PATH. The Git queries and encryption subprocess calls run
+without mocking those functions. The fake program cannot establish real
+key custody or validate real encryption. The project repository received
+no tag and the actual validation files were never accessed.
+
+| Date | Script | Base | Synthetic inputs | Purpose and outcome | Status |
+|---|---|---|---|---|---|
+| 2026-12-22 | `unittest discover -s tests -f` | 0277089 + B7a | B7a | Stopped at test 23. Fixture field order disagreed with the canonical manifest | exploratory, synthetic |
+| 2026-12-22 | `unittest discover -s tests -f` | 0277089 + B7b | B7b | Correct the synthetic fixture order. All 34 tests passed | exploratory, synthetic |
+| 2026-12-22 | `unittest discover -s tests -f` | 0277089 + B7c | B7c | Add an unrelated tag-history test and distinguish recipient changes before and after encryption. All 35 tests passed | exploratory, synthetic |
+| 2026-12-22 | `tests/mutations.py` | 0277089 + M1 | B7c | Baseline passed, 66 targeted changes detected. Harness stopped before digit-wrap because a source pattern was ambiguous | exploratory, synthetic |
+| 2026-12-22 | `tests/mutations.py` | 0277089 + M2 | B7c | Narrow the digit-wrap anchor. Clean baseline passed. All 69 mutations were detected, including 49 in the sealing module. No survivors | exploratory, synthetic |
+
+[P] The mutation runs include one clean suite and one selected-test
+invocation for each listed mutation reached in the harness, in harness
+order. All child runs inherit their parent date, base, input and status.
+The fixture hashes below cover `test_extract.py` followed by `test_seal.py`.
+M1 and M2 hash the respective harness files.
+
+| Key | SHA-256 |
+|---|---|
+| B7a | `9ef8242939928a27712528d2b45b4eaeace2101737764a3436a43948b25b6977` |
+| B7b | `7d4ffa56b31cebd250d544c587c71c38fd90017f988d3e42d2c969b19bc005d2` |
+| B7c | `d67a4e79a2b40d9177f9f8b4e3312b380c8358925f282ce116f0cfd1b63b1e65` |
+| M1 | `fe5699f298eaaae744095d6f4a92a55ac48614a6a3bea94781e2d2c746cf5c12` |
+| M2 | `1c9c13552b59b178489ecc89fd59c68a3380ecc754ffb908024ee37c27be1731` |
